@@ -367,6 +367,8 @@ html.mob .rhi{width:24px;height:24px}
 .teUnder button{font-size:11.5px;padding:4px 8px}
 html.mob .typo .tb .rw{opacity:1}
 html.mob #typoEdit{width:calc(100vw - 16px)}
+#typoEdit .teRow2 select{grid-column:1 / -1;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:5px 6px;color:inherit;font-size:12px}
+#typoEdit .teRow2 select[hidden]{display:none}
 
 #bVideo{display:none!important}
 
@@ -515,6 +517,7 @@ html.mob #typoEdit{width:calc(100vw - 16px)}
   <div class="teRow2" id="teExtra" hidden>
     <input id="teTop" spellcheck="false" placeholder="Dòng trên · tên trường (VD: THPT Phan Đình Phùng)">
     <input id="teBy" spellcheck="false" placeholder="Dòng nhỏ · ký tên / niên khoá (VD: Class of [NĂM])">
+    <select id="teIcon" title="Biểu tượng đi kèm chữ"></select>
   </div>
   <div class="teBar">
     <div class="seg">
@@ -19846,7 +19849,7 @@ module.exports = ZStream;
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.8.3-web';
+  const VERSION = '1.10.0-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -20696,7 +20699,7 @@ module.exports = ZStream;
       S(B, 300, 0, 300, 300, tornBand(300, [0.46, 0.12], [0.96, 0.58], 5))], LZ],
     ['T76', 'Dải chéo đổ bóng', G7, B, [S(B, 318, 18, 264, 264, diagStrips(264, 264, [120, 210, 300, 330, 300, 210, 120], 26, 8, -45), { style: SH })], LZ, { bg: { type: 'diag', c1: '#F3D9C7', c2: '#5D5653' } }],
     ['T77', 'Dải dọc trên nền tối', G7, B, [S(B, 318, 18, 264, 264, strips(264, 264, 7, 6, [86, 46, 14, 0, 14, 46, 86], [178, 218, 250, 264, 250, 218, 178]))], LZ, { bg: { type: 'color', c1: '#121212' } }],
-    ['T78', 'Ba dải trên nền ảnh mờ', G7, B, [S(B, 336, 22, 228, 256, strips(228, 256, 3, 14, [44, 0, 44], [216, 256, 216]), { style: SH })], LZ, { bg: { type: 'blur', src: 0, dim: 0.08 } }],
+    ['T78', 'Ba dải trên nền ảnh mờ', G7, B, [S(B, 0, 0, 600, 300, null, Z(-5, { style: { blur: 7, dim: 0.08 } })), S(B, 336, 22, 228, 256, strips(228, 256, 3, 14, [44, 0, 44], [216, 256, 216]), { style: SH })], LZ],
     // ---- Ghép ảnh nghệ thuật (chữ lồng ảnh, chồng ảnh mờ dần, ảnh trong ảnh, vỡ mảnh, kim cương, dải phim…)
     ['T80', 'Ảnh vỡ mảnh', G8, B, [S(B, 325, 20, 250, 260, rects(250, 260, [[44, 20, 76, 54], [126, 0, 74, 140], [0, 80, 120, 130], [126, 146, 96, 64], [206, 44, 30, 30], [206, 80, 44, 60], [44, 216, 76, 44], [126, 216, 62, 44], [194, 216, 56, 30], [228, 250, 14, 10]]))], LZ, { bg: { type: 'color', c1: '#2E2B29' } }],
     ['T81', 'Lát cắt dọc & cột ảnh', G8, B, [S(B, 24, 10, 256, 280, strips(256, 280, 4, 3, [12, 0, 18, 30], [268, 280, 262, 246])), [...N(B, 444, 16, 136, 84)], [...N(B, 444, 108, 136, 84)], [...N(B, 444, 200, 136, 84)]], ZN(B, 318, 26, 116, 248), { bg: { type: 'color', c1: '#EEEAE4' }, look: 'poster' }],
@@ -20760,8 +20763,8 @@ module.exports = ZStream;
     ['T109', 'Băng giấy xé & tên', G9, B, [PH(B, 24, 24, 252, 124, { border: 2.4, shadow: 1 }), PH(B, 24, 156, 252, 120, { border: 2.4, shadow: 1 }), PH(B, 300, 0, 300, 300),
       S(B, 300, 0, 300, 300, tornBlock(300, [0.7, 0.74], null, 83), { fill: '#F1EADC', z: 3 })],
       ZN(B, 318, 226, 264, 68), { bg: { type: 'color', c1: '#F6F1E8' }, look: 'name' }],
-    ['T110', 'Khung ảnh trên nền nhoè', G9, B, [PH(B, 330, 30, 170, 240, { border: 3.4, shadow: 1 }), PH(B, 470, 70, 112, 150, { border: 3.4, shadow: 1, rot: 4 })],
-      ZN(B, 26, 80, 250, 140), { bg: { type: 'blur', src: 0, dim: 0.15 }, look: 'name' }],
+    ['T110', 'Khung ảnh trên nền nhoè', G9, B, [S(B, 0, 0, 600, 300, null, Z(-5, { style: { blur: 7, dim: 0.15 } })), PH(B, 330, 30, 170, 240, { border: 3.4, shadow: 1 }), PH(B, 470, 70, 112, 150, { border: 3.4, shadow: 1, rot: 4 })],
+      ZN(B, 26, 80, 250, 140), { look: 'name' }],
     ['T79', 'Nền navy viền trắng', G7, B, [PH(B, 40, 54, 118, 160, { border: 2.2, shadow: 1 }), PH(B, 168, 92, 100, 128, { border: 2.2, shadow: 1 }), PH(B, 312, 34, 130, 172, { border: 2.2, shadow: 1 }), PH(B, 452, 58, 112, 96, { border: 2.2, shadow: 1 }), PH(B, 452, 164, 112, 104, { border: 2.2, shadow: 1 })], ZN(B, 30, 232, 250, 56), { bg: { type: 'color', c1: '#1D3346' } }],
   ];
 
@@ -21032,9 +21035,17 @@ module.exports = ZStream;
       const bmp = await getBitmap(id);
       const OD = Shared.odims(ph, s), reg = Shared.cropRegion(OD.w, OD.h, sw, sh, s.zoom, s.cx, s.cy);
       const c = canvas(sw, sh), cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high';
-      if (st.bw) cx.filter = 'grayscale(1)';
-      if (Shared.orient(s).on || s.ang) Shared.drawInFrame(cx, bmp, ph, s, sw, sh);
-      else { const kx = bmp.width / ph.w, ky = bmp.height / ph.h; cx.drawImage(bmp, reg.left * kx, reg.top * ky, reg.width * kx, reg.height * ky, 0, 0, sw, sh); }
+      const flt = []; if (st.bw) flt.push('grayscale(1)'); if (st.dim) flt.push(`brightness(${1 - st.dim})`);
+      if (st.blur) {
+        // làm mờ: dựng rộng hơn khung (giống màn hình) rồi mờ, tránh viền sáng ở mép
+        const bp = st.blur * K, m = Math.ceil(bp * 2), c2 = canvas(sw + 2 * m, sh + 2 * m), x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high';
+        Shared.drawInFrame(x2, bmp, ph, s, sw + 2 * m, sh + 2 * m);
+        cx.filter = flt.concat([`blur(${bp.toFixed(2)}px)`]).join(' '); cx.drawImage(c2, -m, -m);
+      } else {
+        if (flt.length) cx.filter = flt.join(' ');
+        if (Shared.orient(s).on || s.ang) Shared.drawInFrame(cx, bmp, ph, s, sw, sh);
+        else { const kx = bmp.width / ph.w, ky = bmp.height / ph.h; cx.drawImage(bmp, reg.left * kx, reg.top * ky, reg.width * kx, reg.height * ky, 0, 0, sw, sh); }
+      }
       cx.filter = 'none'; if (o.closeBitmaps) closeB(bmp);
       if (r.shape) { cx.globalCompositeOperation = 'destination-in'; cx.fill(new Path2D(Shared.shapePath(r.shape.polys, r, r.ext, bMm, withBleed, (left - pb) / K, (top - pb) / K, K)), 'evenodd'); }
       const fs = Shared.fadeSvg(st, sw, sh);
@@ -21196,8 +21207,8 @@ module.exports = ZStream;
     { k: 'ghost', name: 'Chữ nền mờ' }, { k: 'outline', name: 'Chữ viền rỗng' }, { k: 'shadow3d', name: 'Chữ nổi 3D' },
     { k: 'band', name: 'Dải màu' }, { k: 'frame', name: 'Khung viền đôi' }, { k: 'monogram', name: 'Monogram' },
     { k: 'name', name: 'Tên nhân vật (chữ ký)' },
-    { k: 'grad', name: 'Kỷ yếu · mũ cử nhân bên trái' }, { k: 'gradStack', name: 'Kỷ yếu · mũ cử nhân ở giữa' },
-    { k: 'gradLine', name: 'Kỷ yếu · vạch dọc + mũ' },
+    { k: 'grad', name: 'Biểu tượng bên trái · tên lớn' }, { k: 'gradStack', name: 'Biểu tượng ở giữa · xếp dọc' },
+    { k: 'gradLine', name: 'Tên lớn · vạch dọc · biểu tượng' },
   ];
   const isGrad = (l) => l === 'grad' || l === 'gradStack' || l === 'gradLine';
   // Font không đủ dấu tiếng Việt → font thay thế cùng tinh thần
@@ -21248,6 +21259,36 @@ module.exports = ZStream;
         titles: [{ font: 'playfairBold', case: 'upper', track: 0.06 }, { font: 'alexBrush', case: 'title' }],
         sub: { font: 'montserratMedium', track: 0.25 }, align: 'left', rule: null,
         dark: { title: IVORY, sub: IVORY },
+      },
+    },
+    {
+      id: 'tet', name: 'Tết · Mùa Xuân',
+      pairs: [
+        ['CHÚC MỪNG NĂM MỚI', 'An khang · Thịnh vượng'], ['XUÂN [CANCHI]', 'Vạn sự như ý · [TẾT]'],
+        ['TẾT SUM VẦY', 'Đoàn viên ấm áp bên gia đình'], ['HAPPY NEW YEAR', 'Xuân [TẾT]'],
+        ['XUÂN YÊU THƯƠNG', 'Ngập tràn niềm vui'], ['NGHÊNH XUÂN', 'Đón lộc đầu năm'],
+        ['TẾT ĐOÀN VIÊN', 'Nhà là nơi để về'], ['XUÂN AN NHIÊN', 'Bình an · Hạnh phúc'],
+        ['ÁO DÀI DU XUÂN', 'Rạng rỡ sắc xuân'], ['PHÚC LỘC THỌ', 'Năm mới vạn điều may'],
+      ],
+      style: {
+        titles: [{ font: 'playfairBold', case: 'upper', track: 0.05 }, { font: 'greatVibes', case: 'title' }],
+        sub: { font: 'montserratMedium', track: 0.24 }, align: 'center', rule: 'center',
+        light: { title: '#B3141E', sub: '#8A6516' }, dark: { title: '#F3CF5C', sub: '#FBF3E2' },
+      },
+    },
+    {
+      id: 'noel', name: 'Giáng sinh · Noel',
+      pairs: [
+        ['MERRY CHRISTMAS', '& Happy New Year'], ["SEASON'S GREETINGS", 'Warm wishes & joy'],
+        ['GIÁNG SINH AN LÀNH', 'Ấm áp yêu thương'], ['LET IT SNOW', 'Winter wonderland'],
+        ['MERRY & BRIGHT', 'Christmas [NĂM]'], ['MÙA ĐÔNG KHÔNG LẠNH', 'Có nhau là đủ'],
+        ['WARMEST WISHES', 'Joy · Peace · Love'], ['NOEL [NĂM]', 'Một mùa an lành'],
+        ['JINGLE ALL THE WAY', 'Merry Christmas'], ['ĐÊM ĐÔNG ẤM ÁP', 'Giáng sinh bên nhau'],
+      ],
+      style: {
+        titles: [{ font: 'greatVibes', case: 'title' }, { font: 'playfairBold', case: 'upper', track: 0.08 }],
+        sub: { font: 'montserratMedium', track: 0.26 }, align: 'center', rule: 'center',
+        light: { title: '#1E4A36', sub: '#A3232B' }, dark: { title: '#FBF6EC', sub: '#E6C46A' },
       },
     },
     {
@@ -21328,6 +21369,14 @@ module.exports = ZStream;
   ];
   // Câu mẫu tiếng Hàn / tiếng Trung theo thể loại (menu chèn chữ)
   const LANG_PAIRS = {
+    tet: {
+      ko: [['새해 복 많이 받으세요', '행복한 한 해'], ['새해 첫날', '가족과 함께'], ['설날', '복을 나누는 날']],
+      zh: [['新年快乐', '万事如意'], ['恭喜发财', '吉祥如意'], ['阖家团圆', '岁岁平安'], ['福', '春节快乐']],
+    },
+    noel: {
+      ko: [['메리 크리스마스', '따뜻한 겨울'], ['행복한 크리스마스', '사랑을 담아']],
+      zh: [['圣诞快乐', '平安喜乐'], ['平安夜', '温暖相伴']],
+    },
     prewedding: {
       ko: [['우리의 사랑', '영원히 함께'], ['너와 나', '그리고 우리의 봄날'], ['첫 만남', '운명 같은 순간'], ['사랑해', '오늘도 내일도'], ['함께라서 행복해', '우리의 이야기']],
       zh: [['永结同心', '执子之手 与子偕老'], ['我们的爱', '一生一世'], ['遇见你', '是最美的意外'], ['百年好合', '白头偕老'], ['心心相印', '此生不渝']],
@@ -21500,7 +21549,50 @@ module.exports = ZStream;
     return out.length ? out : [String(text)];
   }
 
-  /* ---------------- Mũ cử nhân (biểu tượng vector, hộp 100 × 74) ---------------- */
+  /* ---------------- Biểu tượng vector cho khối chữ (mũ cử nhân, Tết, Noel) ---------------- */
+  const ICON_LIST = [['cap', 'Mũ cử nhân'], ['mai', 'Hoa mai'], ['lantern', 'Đèn lồng'], ['star', 'Ngôi sao'], ['snow', 'Bông tuyết'], ['tree', 'Cây thông']];
+  // tỉ lệ bề ngang so với mũ (để các biểu tượng trông cân nhau)
+  const ICON_W = { cap: 1, mai: 1.35, lantern: 0.78, star: 0.85, snow: 0.95, tree: 0.8 };
+  function iconPath(name, w) {
+    if (name === 'cap' || !ICON_W[name]) return capPath(w);
+    const s = w / 100, f = (v) => Math.round(v * s * 1000) / 1000;
+    const P = (pts) => 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join('L') + 'Z';
+    const C = (cx, cy, r) => `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`;
+    const rotP = (pts, cx, cy, a) => pts.map(([x, y]) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
+    const flower = (cx, cy, pr, dist, rot) => { let d = ''; for (let i = 0; i < 5; i++) { const a = rot + (i * 2 * Math.PI) / 5; d += C(cx + dist * Math.cos(a), cy + dist * Math.sin(a), pr); } return d + C(cx, cy, dist * 0.9); };
+    if (name === 'mai') {
+      // cành mai: thân cong + bông lớn, bông nhỏ, nụ
+      const br = P([[4, 96], [30, 70], [52, 58], [74, 52], [98, 46], [98, 49.5], [75, 56], [54, 62], [32, 74], [7, 99]]);
+      const tw = P([[30, 71], [26, 52], [20, 40], [22.5, 39], [29, 51], [33.5, 69]]);
+      return { d: br + tw + flower(58, 34, 12.5, 15, -Math.PI / 2) + flower(22, 32, 7, 8.5, -1.2) + C(86, 40, 4.6) + C(8, 80, 3.8), w, h: 100 * s };
+    }
+    if (name === 'lantern') {
+      const H = 160; // hộp 100 × 160
+      const body = `M${f(50)} ${f(26)}C${f(-8)} ${f(30)} ${f(-8)} ${f(108)} ${f(50)} ${f(112)}C${f(108)} ${f(108)} ${f(108)} ${f(30)} ${f(50)} ${f(26)}Z`;
+      return { d: P([[48, 0], [52, 0], [52, 16], [48, 16]]) + P([[30, 16], [70, 16], [74, 28], [26, 28]]) + body + P([[26, 110], [74, 110], [70, 122], [30, 122]]) +
+        P([[46, 122], [54, 122], [54, 130], [46, 130]]) + P([[42, 130], [58, 130], [62, 160], [38, 160]]), w, h: H * s };
+    }
+    if (name === 'star') {
+      const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 20 : 50; pts.push([50 + r * Math.cos(a), 52 + r * Math.sin(a)]); }
+      return { d: P(pts), w, h: 96 * s };
+    }
+    if (name === 'snow') {
+      let d = '';
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        d += P(rotP([[47.4, 50], [52.6, 50], [52.6, 3], [47.4, 3]], 50, 50, a));
+        d += P(rotP([[48, 24], [51, 21.5], [64, 9], [66, 12], [52.5, 26]], 50, 50, a));
+        d += P(rotP([[52, 24], [49, 21.5], [36, 9], [34, 12], [47.5, 26]], 50, 50, a));
+      }
+      return { d: d + C(50, 50, 7), w, h: 100 * s };
+    }
+    if (name === 'tree') {
+      const H = 130;
+      const star = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 4.2 : 10; star.push([50 + r * Math.cos(a), 10 + r * Math.sin(a)]); }
+      return { d: P(star) + P([[50, 16], [76, 50], [62, 50], [86, 82], [70, 82], [96, 114], [4, 114], [30, 82], [14, 82], [38, 50], [24, 50]]) + P([[44, 114], [56, 114], [56, 130], [44, 130]]), w, h: H * s };
+    }
+    return capPath(w);
+  }
   function capPath(w) {
     const s = w / 100, f = (v) => Math.round(v * s * 1000) / 1000;
     const P = (pts) => 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join('L') + 'Z';
@@ -21531,7 +21623,7 @@ module.exports = ZStream;
     const bb = by ? shapeLine(fB, up(by), sSize * 0.62, 0.12, ink.sub) : null;
     const rows = [];
     const capW = look === 'gradLine' ? Math.max(tSize * 0.75, 9 * k) : look === 'gradStack' ? Math.max(tSize * 1.05, 12 * k) : Math.max(tSize * 1.05, 11 * k);
-    const cap = capPath(capW);
+    const cap = iconPath(o.icon || 'cap', capW * (ICON_W[o.icon] || 1));
     const items = [];
     const lineRow = (sh, gap) => sh && rows.push({ sh, w: sh.ink.x2 - sh.ink.x1, h: sh.ink.y2 - sh.ink.y1, gap });
     if (look === 'gradStack') {
@@ -21810,7 +21902,7 @@ module.exports = ZStream;
         const words = T.split(/\s+/).filter(Boolean);
         let lines = o.wrap ? wrapLines(fk, T, tSize, tvx.track, o.wrap) : T.includes('\n') ? T.split('\n') : words.length <= (look === 'gradStack' ? 2 : 3) ? words : splitBalanced(fk, T, tSize, tvx.track) || [T];
         if (look === 'gradStack' && !o.wrap && words.length <= 3 && words.join(' ').length <= 14) lines = [words.join(' ')];
-        const b = composeGrad({ look, tf: fk, tTrack: tvx.track, tfx: tvar, lines, tSize, sSize, k, ink, align, sub: S, top: o.top || '', by: o.by || '' });
+        const b = composeGrad({ look, tf: fk, tTrack: tvx.track, tfx: tvar, lines, tSize, sSize, k, ink, align, sub: S, top: o.top || '', by: o.by || '', icon: o.icon });
         if (o.force || (b.w <= maxW && b.h <= maxH)) { b.fmt = { align, bold: tvar.bold, italic: tvar.italic, pt, split: 0, look, font: o.font || '' }; return b; }
       }
       return null;
@@ -21964,6 +22056,25 @@ module.exports = ZStream;
   }
 
   /* ---------------- Xếp chữ cho cả album ---------------- */
+  // Can chi của năm âm lịch (VD 2027 → Đinh Mùi)
+  const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+  const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+  const canChi = (y) => CAN[((y % 10) + 10) % 10] + ' ' + CHI[((y % 12) + 12) % 12];
+  // Năm Tết: ảnh chụp từ tháng 9 trở đi thường là ảnh đón Tết năm sau
+  function tetYear(project) {
+    const c = {};
+    project.photos.forEach((p) => { const d = new Date(p.date); const y = d.getFullYear(); if (y > 1990) { const ty = d.getMonth() >= 8 ? y + 1 : y; c[ty] = (c[ty] || 0) + 1; } });
+    const ys = Object.keys(c).sort((a, b) => c[b] - c[a]);
+    if (ys[0]) return +ys[0];
+    const n = new Date(); return n.getMonth() >= 8 ? n.getFullYear() + 1 : n.getFullYear();
+  }
+  // Thay từ khoá: [NĂM] năm album · [TẾT] năm đón Tết · [CANCHI] tên năm âm lịch
+  function tokens(str, project) {
+    let s = String(str == null ? '' : str);
+    if (!/\[/.test(s)) return s;
+    const ty = tetYear(project);
+    return s.replace(/\[NĂM\]/g, albumYear(project)).replace(/\[TẾT\]/g, ty).replace(/\[CANCHI\]/g, canChi(ty));
+  }
   function albumYear(project) {
     const c = {};
     project.photos.forEach((p) => { const y = new Date(p.date).getFullYear(); if (y > 1990) c[y] = (c[y] || 0) + 1; });
@@ -22009,7 +22120,7 @@ module.exports = ZStream;
       const rects = Shared.spreadRects(sp, tpl, W, H, project.marginMm, project.gapMm, project.spineMm);
       // khung trống vẫn tính là chỗ của ảnh; chữ chèn tay cũng là vùng đã dùng
       // ảnh làm nền (mờ / trong suốt) không chiếm chỗ đặt chữ; mẫu có ô tên: vùng thiết kế luôn dành cho chữ
-      const bgLike = (r) => r.style && ((r.style.op != null && r.style.op < 0.7) || r.style.fade);
+      const bgLike = (r) => r.style && ((r.style.op != null && r.style.op < 0.7) || r.style.fade || r.style.blur);
       const occ = rects.filter((r) => !r.fill && !bgLike(r)).concat((sp.texts || []).map((t) => { const m = layoutManual(project, sp, pById, t); return m ? m.bbox : null; }).filter(Boolean));
       const dz = custom ? null : Shared.zoneRect(tpl, W, H, project.marginMm);
       // mẫu có ô tên: ảnh nằm dưới băng giấy (phủ trọn ô tên) không chặn chữ
@@ -22032,8 +22143,8 @@ module.exports = ZStream;
       const pair = G.pairs[(seed + n) % G.pairs.length];
       // mẫu kỷ yếu có ô tên: dùng tên nhân vật chính của album (nếu đã nhập)
       const hero = (tpl && tpl.look === 'name' && project.hero) || {};
-      const title = String(ov.title != null ? ov.title : hero.name || pair[0]).replace(/\[NĂM\]/g, year).trim();
-      const sub = String(ov.sub != null ? ov.sub : hero.name ? hero.sub || '' : pair[1] || '').replace(/\[NĂM\]/g, year).trim();
+      const title = tokens(String(ov.title != null ? ov.title : hero.name || pair[0]), project).trim();
+      const sub = tokens(String(ov.sub != null ? ov.sub : hero.name ? hero.sub || '' : pair[1] || ''), project).trim();
       const top = tpl && tpl.look === 'name' ? (ov.top != null ? ov.top : (project.hero && project.hero.top) || 'Congratulations') : '';
       if (!title && !sub) return;
       const vi = role === 'hero' ? 0 : n % st.titles.length;
@@ -22125,8 +22236,8 @@ module.exports = ZStream;
     const W = project.page.w, H = project.page.h;
     const k = Math.min(1.2, Math.max(0.72, (2 * W) / 600));
     const year = albumYear(project);
-    const title = String(t.title || '').replace(/\[NĂM\]/g, year).trim();
-    const sub = String(t.sub || '').replace(/\[NĂM\]/g, year).trim();
+    const title = tokens(t.title || '', project).trim();
+    const sub = tokens(t.sub || '', project).trim();
     if (!title && !sub) return null;
     const tv = st.titles[(t.v || 0) % st.titles.length];
     const role = t.big ? 'hero' : 'quiet';
@@ -22136,8 +22247,8 @@ module.exports = ZStream;
     // khung chữ kéo giãn: độ rộng (mm trên trang) → độ rộng nội dung trước khi phóng
     const wrap = t.wrapW && !t.vert ? Math.max(5, t.wrapW / sc0) : 0;
     const args = { st, tv, title: title || sub, sub: title ? sub : '', role, k, align: t.align || (isGrad(t.look) ? 'center' : st.align), fmt: { bold: t.bold, italic: t.italic }, maxW: 2 * W * 0.95, maxH: H * 0.95, look: t.look, font: t.font, force: wrap && !force ? { pt: 40, split: 0 } : force, wrap,
-      top: String(t.top != null ? t.top : t.look === 'name' ? ((project.hero && project.hero.top) || 'Congratulations') : '').replace(/\[NĂM\]/g, year),
-      by: String(t.by || '').replace(/\[NĂM\]/g, year) };
+      top: tokens(t.top != null ? t.top : t.look === 'name' ? ((project.hero && project.hero.top) || 'Congratulations') : '', project),
+      by: tokens(t.by || '', project), icon: t.icon || 'cap' };
     const userInk = inkFor(t.color);
     let b = fitBlock({ ...args, ink: userInk || lightInk });
     if (!b) return null;
@@ -22210,7 +22321,7 @@ module.exports = ZStream;
     return s + '</g>';
   }
 
-  return { GENRES, FONT_FILES, FONT_CHOICES, LOOKS, init, ready, layoutAlbum, layoutManual, suggestSpot, toSvg, genreById, _freeZones: freeZones, _fitBlock: fitBlock };
+  return { GENRES, FONT_FILES, FONT_CHOICES, LOOKS, init, ready, layoutAlbum, layoutManual, suggestSpot, toSvg, genreById, ICON_LIST, _freeZones: freeZones, _fitBlock: fitBlock };
 });
 
 </script>
@@ -22517,12 +22628,14 @@ function extRect(r, bleedMm, useBleed) {
   }
   return { x, y, w, h };
 }
-function applyCrop(img, ph, d, sw, sh) {
+function applyCrop(img, ph, d, sw0, sh0) {
+  // ảnh làm mờ: dựng rộng hơn khung một chút để mép mờ không bị lộ viền
+  const mg = img._m || 0, sw = sw0 + 2 * mg, sh = sh0 + 2 * mg;
   const o = Shared.orient(d), g = Shared.cropGeom(ph, d, sw, sh), D = g.D, reg = g.reg, k = g.k;
   // tâm ảnh (đã định hướng) lệch so với tâm vùng cắt, xoay theo góc tự do rồi đặt quanh tâm khung
   const ox = (D.w / 2 - (reg.left + reg.width / 2)) * k, oy = (D.h / 2 - (reg.top + reg.height / 2)) * k;
   const a = (g.ang * Math.PI) / 180, px = ox * Math.cos(a) - oy * Math.sin(a), py = ox * Math.sin(a) + oy * Math.cos(a);
-  const ccx = sw / 2 + px, ccy = sh / 2 + py;
+  const ccx = sw / 2 + px - mg, ccy = sh / 2 + py - mg;
   img.style.width = ph.w * k + 'px'; img.style.height = ph.h * k + 'px';
   img.style.left = ccx - (ph.w * k) / 2 + 'px'; img.style.top = ccy - (ph.h * k) / 2 + 'px';
   const rt = o.rot + g.ang;
@@ -22835,7 +22948,7 @@ function wireTypo(g, tel, sp, key) {
     selectTypo(key);
     showMenu(e.clientX, e.clientY, [
       { label: 'Sửa chữ…', action: edit },
-      { label: 'Đổi sang câu mẫu khác', sub: pairItems((t, s, custom, x) => (custom ? edit() : commit(() => { ops.setText(t, s); if (x) ops.setFmt({ look: x.look, top: x.top, by: x.by, font: x.font }); }))) },
+      { label: 'Đổi sang câu mẫu khác', sub: pairItems((t, s, custom, x) => (custom ? edit() : commit(() => { ops.setText(t, s); if (x) ops.setFmt({ look: x.look, top: x.top, by: x.by, font: x.font, icon: x.icon }); }))) },
       ops.cycleStyle ? { label: 'Đổi kiểu chữ', action: () => commit(ops.cycleStyle) } : null,
       { label: 'Kiểu chữ nghệ thuật', sub: Typo.LOOKS.map((L) => ({ label: (((tel.fmt && tel.fmt.look) || 'classic') === L.k ? '✓ ' : '') + L.name, action: () => commit(() => ops.setFmt({ look: L.k })) })) },
       { label: 'Phông chữ', sub: Typo.FONT_CHOICES.map((F) => ({ label: (((tel.fmt && tel.fmt.font) || '') === F.k ? '✓ ' : '') + F.name, action: () => commit(() => ops.setFmt({ font: F.k || undefined })) })) },
@@ -22874,7 +22987,7 @@ function teSync() {
   $('#teFont').value = TE.fmt.font || '';
   $('#teV').classList.toggle('on', !!TE.fmt.vert);
   const ex = lk === 'name' || /^grad/.test(lk);
-  $('#teExtra').hidden = !ex;
+  $('#teExtra').hidden = !ex; $('#teIcon').hidden = !/^grad/.test(lk);
   const t = TE.ops.get && TE.ops.get(), u = (t && t.under) || null;
   $('#teU').checked = !!(u && u.on);
   $('.teUnder').classList.toggle('off', !(u && u.on));
@@ -22899,7 +23012,7 @@ function openTypoEdit(sp, key, rect) {
   const box = $('#typoEdit');
   $('#teTitle').value = tel.title || ''; $('#teSub').value = tel.sub || '';
   const t0 = TE.ops.get && TE.ops.get();
-  $('#teTop').value = (t0 && t0.top) || ''; $('#teBy').value = (t0 && t0.by) || '';
+  $('#teTop').value = (t0 && t0.top) || ''; $('#teBy').value = (t0 && t0.by) || ''; $('#teIcon').value = (t0 && t0.icon) || 'cap';
   box.hidden = false; teSync();
   const bw = box.offsetWidth, bh = box.offsetHeight;
   const top = rect.bottom + 10 + bh < innerHeight - 8 ? rect.bottom + 10 : Math.max(8, rect.top - bh - 10);
@@ -22942,11 +23055,28 @@ const GRAD_PRESETS = [
   ['Tên lớn · vạch dọc · mũ cử nhân', { look: 'gradLine', title: 'Minh Anh', sub: 'Graduated', top: 'Class of [NĂM]', by: 'Thanh xuân rực rỡ', big: true }],
   ['Mũ cử nhân · tên chữ ký', { look: 'gradStack', font: 'greatVibes', title: 'Minh Anh', sub: 'Congratulations graduate', top: 'Class of [NĂM]', by: '', big: true }],
 ];
+const TET_PRESETS = [
+  ['Hoa mai · Chúc mừng năm mới', { look: 'gradStack', icon: 'mai', font: 'playfairBold', title: 'Chúc mừng năm mới', sub: 'Xuân [CANCHI] · [TẾT]', top: 'An khang · Thịnh vượng', by: '', big: true }],
+  ['Đèn lồng bên trái · Xuân lớn', { look: 'grad', icon: 'lantern', font: 'playfairBold', title: 'Xuân [TẾT]', sub: 'Happy New Year', top: 'Vạn sự như ý', by: 'Xuân [CANCHI]', big: true }],
+  ['Hoa mai · chữ thư pháp', { look: 'gradStack', icon: 'mai', font: 'greatVibes', title: 'Tết sum vầy', sub: 'Năm mới bình an', top: 'Xuân [CANCHI]', by: '', big: true }],
+  ['Tên lớn · vạch dọc · đèn lồng', { look: 'gradLine', icon: 'lantern', font: 'playfairBold', title: 'Tết đoàn viên', sub: 'Xuân [TẾT]', top: 'Nhà là nơi để về', by: 'Gia đình …', big: true }],
+];
+const NOEL_PRESETS = [
+  ['Ngôi sao · Merry Christmas', { look: 'gradStack', icon: 'star', font: 'greatVibes', title: 'Merry Christmas', sub: '& Happy New Year', top: "Season's greetings", by: '[NĂM]', big: true }],
+  ['Bông tuyết bên trái · Noel lớn', { look: 'grad', icon: 'snow', font: 'playfairBold', title: 'Noel [NĂM]', sub: 'Giáng sinh an lành', top: 'Merry & bright', by: 'Warm wishes', big: true }],
+  ['Cây thông · Let it snow', { look: 'gradStack', icon: 'tree', font: 'playfairBold', title: 'Let it snow', sub: 'Winter wonderland', top: 'Christmas [NĂM]', by: '', big: true }],
+  ['Tên lớn · vạch dọc · bông tuyết', { look: 'gradLine', icon: 'snow', font: 'greatVibes', title: 'Giáng sinh', sub: 'An lành', top: 'Merry Christmas', by: '[NĂM]', big: true }],
+];
+const DECOR = [
+  ['yearbook', '🎓 Tên kỷ yếu · mũ cử nhân', GRAD_PRESETS], ['tet', '🧧 Chữ Tết · hoa mai, đèn lồng', TET_PRESETS], ['noel', '🎄 Chữ Noel · ngôi sao, tuyết, cây thông', NOEL_PRESETS],
+];
 function pairItems(onPick) {
   const G = Typo.genreById(state.project.typo.genre);
   const mk = (list) => list.map(([t, s]) => ({ label: t, hint: s, action: () => onPick(t, s, false) }));
-  const grad = { label: '🎓 Tên kỷ yếu · mũ cử nhân', sub: GRAD_PRESETS.map(([n, x]) => ({ label: n, action: () => onPick(x.title, x.sub, false, x) })) };
-  return [grad, '-'].concat(mk(G.pairs)).concat(['-',
+  const grp = ([, label, list]) => ({ label, sub: list.map(([n, x]) => ({ label: n, action: () => onPick(x.title, x.sub, false, x) })) });
+  const own = DECOR.find((d) => d[0] === G.id), others = DECOR.filter((d) => d !== own);
+  const head = (own ? [grp(own)] : []).concat([{ label: '✦ Mẫu chữ có biểu tượng khác', sub: others.map(grp) }]);
+  return head.concat(['-']).concat(mk(G.pairs)).concat(['-',
     '-', { label: 'Chữ tự nhập…', action: () => onPick('', '', true) }]);
 }
 function insertText(idx, cx, cy, title, sub, custom, extra) {
@@ -22954,7 +23084,7 @@ function insertText(idx, cx, cy, title, sub, custom, extra) {
   const W = p.page.w, H = p.page.h;
   const id = 't' + Math.random().toString(36).slice(2, 9);
   const t = { id, title: custom ? 'Tiêu đề' : title, sub: custom ? 'Phụ đề' : sub, x: 0, y: 0, scale: 1, v: 0 };
-  if (extra) { ['look', 'top', 'by', 'font', 'big', 'align'].forEach((k) => { if (extra[k] != null && extra[k] !== '') t[k] = extra[k]; }); }
+  if (extra) { ['look', 'top', 'by', 'font', 'big', 'align', 'icon'].forEach((k) => { if (extra[k] != null && extra[k] !== '') t[k] = extra[k]; }); }
   commit(() => {
     if (!p.typo.on) p.typo = { ...p.typo, on: true };
     const m = Typo.layoutManual(p, sp, pById, t);
@@ -23066,6 +23196,18 @@ function pickColor(init, cb) {
   inp.click();
 }
 function setBg(sp, bg) { commit(() => { if (bg) sp.bg = bg; else delete sp.bg; }); }
+// Ảnh nền là một khung ảnh thật nằm dưới cùng, phủ cả trang, làm mờ + tối nhẹ → kéo, đổi cỡ, đổi ảnh như mọi ảnh
+function addBgPhoto(sp, from) {
+  const p = state.project, d = sp.slots[from];
+  commit(() => {
+    ensureFrames(sp);
+    if (sp.bg && sp.bg.type === 'blur') delete sp.bg;
+    sp.frames.unshift({ x: 0, y: 0, w: 2 * p.page.w, h: p.page.h, style: { blur: 7, dim: 0.1 } });
+    sp.slots.unshift({ photoId: d.photoId, zoom: 1, cx: 0.5, cy: 0.5 });
+    state.slot = 0; state.tsel = null; state.fedit = null;
+  });
+  toast('Đã thêm ảnh nền mờ. Chuột phải lên ảnh nền để đổi độ mờ, độ tối, hoặc chọn “Di chuyển / đổi cỡ khung”');
+}
 function bgMenu(sp) {
   const cur = sp.bg || {}, firstPhoto = sp.slots.findIndex((d, i) => d && d.photoId && !isBlock(sp, i));
   return [
@@ -23076,7 +23218,7 @@ function bgMenu(sp) {
     { label: (cur.type === 'split' ? '✓ ' : '') + 'Hai màu: trang trái / phải', action: () => setBg(sp, { type: 'split', c1: '#F3EDE4', c2: '#7B6C60' }) },
     { label: (cur.type === 'grid' ? '✓ ' : '') + 'Giấy kraft kẻ ô', action: () => setBg(sp, { type: 'grid', c1: '#8C7B67', c2: '#9A8A76' }) },
     { label: (cur.type === 'diag' ? '✓ ' : '') + 'Hai màu chéo', action: () => setBg(sp, { type: 'diag', c1: '#F3D9C7', c2: '#5D5653' }) },
-    { label: (cur.type === 'blur' ? '✓ ' : '') + 'Ảnh mờ làm nền', disabled: firstPhoto < 0, action: () => setBg(sp, { type: 'blur', src: firstPhoto, dim: 0.08 }) },
+    { label: 'Ảnh mờ làm nền (di chuyển, đổi cỡ được)', disabled: firstPhoto < 0, action: () => addBgPhoto(sp, firstPhoto) },
   ];
 }
 const SHAPES = [['rect', 'Chữ nhật'], ['round', 'Bo góc'], ['circle', 'Tròn / elip'], ['diamond', 'Kim cương'], ['love', 'Chữ LOVE lồng ảnh'], ['arch', 'Vòm cửa'], ['hex', 'Lục giác'], ['slantL', 'Vát chéo trái'], ['slantR', 'Vát chéo phải'],
@@ -23093,6 +23235,8 @@ function fxItems(sp, i) {
     { label: on(st.border >= 3) + 'Viền trắng dày (ảnh in)', action: () => setStyle(sp, i, { border: 4 }) },
     { label: on(st.shadow) + 'Bóng đổ', action: () => setStyle(sp, i, { shadow: st.shadow ? 0 : 1 }) },
     { label: on(st.bw) + 'Đen trắng', action: () => setStyle(sp, i, { bw: st.bw ? 0 : 1 }) },
+    { label: 'Làm mờ ảnh (ảnh nền)', sub: [[0, 'Không mờ'], [2, 'Mờ nhẹ'], [4, 'Mờ vừa'], [7, 'Mờ mạnh'], [11, 'Mờ rất mạnh']].map(([v, n]) => ({ label: ((st.blur || 0) === v ? '✓ ' : '') + n, action: () => setStyle(sp, i, { blur: v || undefined }) })) },
+    { label: 'Làm tối ảnh', sub: [[0, 'Không'], [0.12, 'Tối nhẹ'], [0.25, 'Tối vừa'], [0.4, 'Tối nhiều']].map(([v, n]) => ({ label: ((st.dim || 0) === v ? '✓ ' : '') + n, action: () => setStyle(sp, i, { dim: v || undefined }) })) },
     '-',
     { label: 'Mờ dần', sub: [['', 'Không'], ['l', 'Mờ dần sang trái'], ['r', 'Mờ dần sang phải'], ['t', 'Mờ dần lên trên'], ['b', 'Mờ dần xuống dưới'], ['radial', 'Mờ viền tròn (ảnh trong ảnh)']]
       .map(([k, n]) => ({ label: on((st.fade || '') === k) + n, action: () => setStyle(sp, i, { fade: k || 0 }) })) },
@@ -23469,7 +23613,11 @@ function buildSpreadEl(sp, scale, o = {}) {
     if (r.fill) clip.style.background = r.fill;
     else if (ph) {
       const img = new Image(); img.draggable = false; img.decoding = 'async'; img.src = ph.proxy;
-      if (st.bw) img.style.filter = 'grayscale(1)';
+      const flt = [];
+      if (st.bw) flt.push('grayscale(1)');
+      if (st.blur) { const bp = st.blur * scale; flt.push(`blur(${bp.toFixed(2)}px)`); img._m = Math.ceil(bp * 2); }
+      if (st.dim) flt.push(`brightness(${1 - st.dim})`);
+      if (flt.length) img.style.filter = flt.join(' ');
       clip.appendChild(img); applyCrop(img, ph, d, w, h);
     } else if (o.interactive) { s.classList.add('empty'); if (!r.shape && w > 90) { const t = el('span'); t.textContent = 'Kéo ảnh vào đây'; s.appendChild(t); } }
     if (o.interactive && state.msel.f.has(i)) s.classList.add('msel');
@@ -23801,11 +23949,11 @@ function renderStrip() {
   requestAnimationFrame(() => {
     stripQ = false;
     const s = $('#strip'), p = state.project; s.innerHTML = '';
-    const sc = (isMobile() ? 100 : 170) / (2 * p.page.w);
+    const sc = Math.min((isMobile() ? 100 : 170) / (2 * p.page.w), (isMobile() ? 50 : 85) / p.page.h);
     p.spreads.forEach((sp, i) => {
       const t = el('div', 'thumb' + (i === state.sel ? ' on' : '')); t.draggable = true;
       t.appendChild(buildSpreadEl(sp, sc, { idx: i }));
-      const lb = el('span', 'tn'); lb.textContent = `Trang ${2 * i + 1}–${2 * i + 2}`; t.appendChild(lb);
+      const lb = el('span', 'tn'); lb.textContent = p.single ? `Trang ${i + 1}` : `Trang ${2 * i + 1}–${2 * i + 2}`; t.appendChild(lb);
       t.addEventListener('click', () => { state.sel = i; state.slot = null; renderAll(); });
       t.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', 'spread:' + i); e.dataTransfer.effectAllowed = 'move'; });
       t.addEventListener('dragover', (e) => { e.preventDefault(); t.classList.add('over'); });
@@ -23832,7 +23980,7 @@ function updateInfo() {
   i.textContent = '';
   if (!sp) { i.textContent = 'Chưa có trang đôi'; return; }
   const pxW = Shared.mmToPx(2 * p.page.w), pxH = Shared.mmToPx(p.page.h);
-  const b = document.createElement('b'); b.textContent = `Trang đôi ${state.sel + 1}/${p.spreads.length}`;
+  const b = document.createElement('b'); b.textContent = `${p.single ? 'Trang' : 'Trang đôi'} ${state.sel + 1}/${p.spreads.length}`;
   i.append(b, ` · mẫu ${sp.templateId}${Array.isArray(sp.frames) ? ' (đã chỉnh khung)' : ''} · ${pxW}×${pxH}px @300dpi`);
   if (mselCount()) { const bx = selBoxes(sp); i.append(` · đã chọn ${mselCount()} đối tượng${bx ? ` · X ${bx.x.toFixed(1)} · Y ${bx.y.toFixed(1)} mm` : ''} — kéo để dời, mũi tên để nhích (Shift ×10)`); return; }
   const d = state.slot != null && sp.slots[state.slot], ph = d && pById[d.photoId];
@@ -23886,10 +24034,16 @@ function bindUI() {
   $('#pName').oninput = (e) => { state.project.name = e.target.value; autosave(); };
   $('#tabTplBtn').textContent = `${TPL.length} khuôn mẫu`;
   Typo.GENRES.forEach((g) => { const o = el('option'); o.value = g.id; o.textContent = g.name; $('#pGenre').appendChild(o); });
-  $('#pGenre').onchange = (e) => commit(() => { state.project.typo = { ...state.project.typo, genre: e.target.value }; });
+  $('#pGenre').onchange = (e) => {
+    const g = e.target.value, holiday = g === 'tet' || g === 'noel';
+    commit(() => { state.project.typo = { ...state.project.typo, genre: g }; if (holiday && !state.project.single) applySize(+$('#pSize').value, true); });
+    if (holiday) { syncInputs(); toast('Bộ ' + (g === 'tet' ? 'Tết' : 'Noel') + ' mặc định dùng trang đơn — đổi lại ở ô “Trang đơn / Trang đôi” nếu cần'); }
+  };
   $('#pTypo').onchange = (e) => commit(() => { state.project.typo = { ...state.project.typo, on: e.target.checked }; state.tsel = null; });
   $('#teTitle').addEventListener('input', teLive); $('#teSub').addEventListener('input', teLive);
   $('#teTop').addEventListener('input', (e) => { if (TE) { TE.ops.setFmt({ top: e.target.value }); scheduleStage(); } });
+  if (!$('#teIcon').options.length) Typo.ICON_LIST.forEach(([k, n]) => { const o = el('option'); o.value = k; o.textContent = 'Biểu tượng: ' + n; $('#teIcon').appendChild(o); });
+  $('#teIcon').addEventListener('change', (e) => { if (TE) { TE.ops.setFmt({ icon: e.target.value }); scheduleStage(); } });
   $('#teBy').addEventListener('input', (e) => { if (TE) { TE.ops.setFmt({ by: e.target.value }); scheduleStage(); } });
   $('#teU').addEventListener('change', teUnder); $('#teUm').addEventListener('change', teUnder);
   $('#teUv').addEventListener('input', () => { if ($('#teU').checked) teUnder(); });
