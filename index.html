@@ -19853,7 +19853,7 @@ module.exports = ZStream;
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.10.0-web';
+  const VERSION = '1.11.0-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -21556,10 +21556,10 @@ module.exports = ZStream;
   }
 
   /* ---------------- Biểu tượng vector cho khối chữ (mũ cử nhân, Tết, Noel) ---------------- */
-  const ICON_LIST = [['cap', 'Mũ cử nhân'], ['mai', 'Bông hoa mai'], ['maiBranch', 'Cành hoa mai'], ['dao', 'Bông hoa anh đào'], ['daoBranch', 'Cành hoa anh đào'],
-    ['lantern', 'Đèn lồng'], ['star', 'Ngôi sao'], ['snow', 'Bông tuyết'], ['tree', 'Cây thông'], ['none', 'Không biểu tượng']];
+  const ICON_LIST = [['cap', 'Mũ cử nhân'], ['mai', 'Bông hoa mai'], ['maiBranch', 'Cành hoa mai'], ['maiLantern', 'Cành mai treo đèn lồng'],
+    ['dao', 'Bông hoa đào'], ['daoBranch', 'Cành hoa đào'], ['daoLantern', 'Cành đào treo đèn lồng'], ['lantern', 'Đèn lồng đỏ'], ['star', 'Ngôi sao'], ['snow', 'Bông tuyết'], ['tree', 'Cây thông'], ['none', 'Không biểu tượng']];
   // tỉ lệ bề ngang so với mũ (để các biểu tượng trông cân nhau)
-  const ICON_W = { cap: 1, mai: 0.78, dao: 0.78, maiBranch: 1.45, daoBranch: 1.45, lantern: 0.78, star: 0.85, snow: 0.95, tree: 0.8, none: 0.001 };
+  const ICON_W = { cap: 1, mai: 0.8, dao: 0.8, maiBranch: 1.6, daoBranch: 1.6, maiLantern: 1.6, daoLantern: 1.6, lantern: 0.62, star: 0.85, snow: 0.95, tree: 0.8, none: 0.001 };
   // màu riêng của hoa (vàng mai, hồng đào); biểu tượng khác theo màu chữ
   const ICON_COLOR = { mai: '#E2A11B', maiBranch: '#E2A11B', dao: '#E0679A', daoBranch: '#E0679A' };
   /* Một bông hoa 5 cánh vẽ RÕ từng cánh: cánh tách rời, nhuỵ giữa tách khỏi cánh, chỉ nhị toả giữa các cánh.
@@ -21588,6 +21588,7 @@ module.exports = ZStream;
     return d;
   }
   function iconPath(name, w) {
+    const ci = colorIcon(name, w); if (ci) return ci;
     if (name === 'cap' || !ICON_W[name]) return capPath(w);
     const s = w / 100, f = (v) => Math.round(v * s * 1000) / 1000;
     const P = (pts) => 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join('L') + 'Z';
@@ -21628,6 +21629,133 @@ module.exports = ZStream;
       return { d: P(star) + P([[50, 16], [76, 50], [62, 50], [86, 82], [70, 82], [96, 114], [4, 114], [30, 82], [14, 82], [38, 50], [24, 50]]) + P([[44, 114], [56, 114], [56, 130], [44, 130]]), w, h: H * s };
     }
     return capPath(w);
+  }
+  /* ---------------- Biểu tượng NHIỀU MÀU (hoa đào, hoa mai, cành, đèn lồng) ----------------
+   * Vẽ vector gốc, phong cách minh hoạ phẳng: cánh tách lớp có viền mảnh, nhuỵ, nụ, lá, nan đèn, tua rua.
+   * Trả về { parts: [{ d, fill, stk, sw, op }], w, h } — mỗi phần một màu, vẽ từ sau ra trước. */
+  function colorIcon(name, w) {
+    const U = { dao: 100, mai: 100, daoBranch: 220, maiBranch: 220, lantern: 100, daoLantern: 220, maiLantern: 220 }[name];
+    if (!U) return null;
+    const s = w / U, f = (v) => Math.round(v * s * 1000) / 1000, g = (x, y) => f(x) + ' ' + f(y);
+    const parts = [];
+    const add = (d, fill, stk, sw, op) => parts.push({ d, fill, stk: stk || null, sw: sw ? sw * s : 0, op: op == null ? 1 : op });
+    // hình học cơ bản (chỉ M L C Z để co giãn an toàn)
+    const ell = (cx, cy, rx, ry, rot = 0) => {
+      const k = 0.5523, c = Math.cos(rot), sn = Math.sin(rot), T = (u, v) => g(cx + u * c - v * sn, cy + u * sn + v * c);
+      return `M${T(rx, 0)}C${T(rx, ry * k)} ${T(rx * k, ry)} ${T(0, ry)}C${T(-rx * k, ry)} ${T(-rx, ry * k)} ${T(-rx, 0)}C${T(-rx, -ry * k)} ${T(-rx * k, -ry)} ${T(0, -ry)}C${T(rx * k, -ry)} ${T(rx, -ry * k)} ${T(rx, 0)}Z`;
+    };
+    const rect = (x, y, ww, hh) => `M${g(x, y)}L${g(x + ww, y)}L${g(x + ww, y + hh)}L${g(x, y + hh)}Z`;
+    const poly = (pts) => 'M' + pts.map(([x, y]) => g(x, y)).join('L') + 'Z';
+    // cánh hoa theo trục góc a: gốc r0 → đầu R, nửa bề rộng wd·R; notch = khía ở đầu cánh (hoa đào)
+    const petal = (cx, cy, a, r0, R, wd, notch) => {
+      const c = Math.cos(a), sn = Math.sin(a), T = (u, v) => g(cx + u * c - v * sn, cy + u * sn + v * c);
+      if (notch) return `M${T(r0, -0.08 * R)}C${T(0.42 * R, -1.2 * wd * R)} ${T(1.02 * R, -1.02 * wd * R)} ${T(0.99 * R, -0.17 * R)}L${T(0.87 * R, 0)}L${T(0.99 * R, 0.17 * R)}C${T(1.02 * R, 1.02 * wd * R)} ${T(0.42 * R, 1.2 * wd * R)} ${T(r0, 0.08 * R)}Z`;
+      return `M${T(r0, -0.08 * R)}C${T(0.42 * R, -1.2 * wd * R)} ${T(1.04 * R, -0.95 * wd * R)} ${T(1.04 * R, 0)}C${T(1.04 * R, 0.95 * wd * R)} ${T(0.42 * R, 1.2 * wd * R)} ${T(r0, 0.08 * R)}Z`;
+    };
+    // nét thuôn dọc theo đường cong Bézier bậc ba (cành cây): bề rộng w0 → w1
+    const limb = (p0, p1, p2, p3, w0, w1) => {
+      const L = [], Rr = [], N = 22;
+      const B = (t, i) => (1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t * t * p2[i] + t ** 3 * p3[i];
+      for (let k = 0; k <= N; k++) {
+        const t = k / N, x = B(t, 0), y = B(t, 1), t2 = Math.min(1, t + 0.01), t1 = Math.max(0, t - 0.01);
+        let dx = B(t2, 0) - B(t1, 0), dy = B(t2, 1) - B(t1, 1); const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+        const hw = (w0 + (w1 - w0) * t) / 2; L.push([x - dy * hw, y + dx * hw]); Rr.push([x + dy * hw, y - dx * hw]);
+      }
+      return poly(L.concat(Rr.reverse()));
+    };
+    // ---- một bông hoa ----
+    const bloom = (cx, cy, R, rot, kind) => {
+      const dao = kind === 'dao';
+      const P = dao ? { fill: '#F8BFD0', stk: '#E37F9F', in: '#F293B1', mid: '#D8406F', st: '#C73867', an: '#F4CC5C', wd: 0.56 }
+        : { fill: '#F5C52E', stk: '#7A5414', in: '#E9A51C', mid: '#B86A10', st: '#7A5414', an: '#7A5414', wd: 0.44 };
+      for (let i = 0; i < 5; i++) {
+        const a = rot + (i * 2 * Math.PI) / 5;
+        add(petal(cx, cy, a, R * 0.12, R, P.wd, dao), P.fill, P.stk, R * (dao ? 0.035 : 0.06));
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = rot + (i * 2 * Math.PI) / 5;
+        if (dao) add(petal(cx, cy, a, R * 0.12, R * 0.55, 0.42, false), P.in, null, 0, 0.75);
+        else add(petal(cx, cy, a, R * 0.3, R * 0.7, 0.12, false), P.in, null, 0, 1), add(petal(cx, cy, a, R * 0.32, R * 0.66, 0.05, false), '#8A5A12', null, 0, 0.9);
+      }
+      add(ell(cx, cy, R * 0.16, R * 0.16), P.mid);
+      const n = dao ? 10 : 6;
+      for (let i = 0; i < n; i++) {
+        const a = rot + 0.3 + (i * 2 * Math.PI) / n, r1 = R * (dao ? 0.42 : 0.3) * (i % 2 ? 0.85 : 1);
+        const c = Math.cos(a), sn = Math.sin(a), hw = R * 0.018;
+        add(poly([[cx + c * R * 0.1 - sn * hw, cy + sn * R * 0.1 + c * hw], [cx + c * r1 - sn * hw, cy + sn * r1 + c * hw], [cx + c * r1 + sn * hw, cy + sn * r1 - c * hw], [cx + c * R * 0.1 + sn * hw, cy + sn * R * 0.1 - c * hw]]), P.st);
+        add(ell(cx + c * r1, cy + sn * r1, R * 0.045, R * 0.045), P.an);
+      }
+    };
+    const bud = (cx, cy, r, a, kind) => {
+      const dao = kind === 'dao';
+      add(ell(cx, cy, r * 0.75, r, a), dao ? '#F5A3BC' : '#F2BE2A', dao ? '#E07A9B' : '#7A5414', r * 0.12);
+      const c = Math.cos(a), sn = Math.sin(a);
+      add(ell(cx - sn * r * 0.75, cy + c * r * 0.75, r * 0.5, r * 0.32, a), '#6E9A3A');
+    };
+    const leaf = (cx, cy, len, a) => {
+      const c = Math.cos(a), sn = Math.sin(a), T = (u, v) => g(cx + u * c - v * sn, cy + u * sn + v * c);
+      add(`M${T(0, 0)}C${T(len * 0.3, -len * 0.32)} ${T(len * 0.75, -len * 0.25)} ${T(len, 0)}C${T(len * 0.75, len * 0.25)} ${T(len * 0.3, len * 0.32)} ${T(0, 0)}Z`, '#86B447', '#43702A', len * 0.06);
+    };
+    const petalFall = (cx, cy, r, a) => add(petal(cx - Math.cos(a) * r * 0.5, cy - Math.sin(a) * r * 0.5, a, 0, r, 0.5, true), '#F49AB6', null, 0, 0.85);
+    // ---- đèn lồng ----
+    const lantern = (ox, oy, k) => {
+      const X = (x) => ox + x * k, Y = (y) => oy + y * k;
+      add(rect(X(49.2), Y(0), 1.6 * k, 24 * k), '#6B1D1D');
+      add(ell(X(50), Y(25), 3.6 * k, 3.6 * k), '#F2B33D');
+      add(rect(X(29), Y(27), 42 * k, 7 * k), '#5A1616');
+      add(ell(X(50), Y(66), 44 * k, 33 * k), '#C41E3A');
+      add(ell(X(50), Y(66), 34 * k, 32.5 * k), '#E8304A');
+      add(ell(X(50), Y(66), 18 * k, 31.5 * k), '#F4606F', null, 0, 0.85);
+      add(ell(X(42), Y(52), 9 * k, 12 * k, -0.35), '#FFFFFF', null, 0, 0.18);
+      [-31, -19, -7, 7, 19, 31].forEach((dx) => {
+        const xt = X(50 + dx * 0.55), xm = X(50 + dx * 1.3), yt = Y(34), yb = Y(98), wv = 0.9 * k;
+        add(`M${g(xt - wv, yt)}C${g(xm - wv, Y(48))} ${g(xm - wv, Y(84))} ${g(xt - wv, yb)}L${g(xt + wv, yb)}C${g(xm + wv, Y(84))} ${g(xm + wv, Y(48))} ${g(xt + wv, yt)}Z`, '#7A1424');
+      });
+      [-36, -24, -12, 0, 12, 24, 36].forEach((dx) => { const cx = X(50 + dx), cy = Y(66), r = 2.4 * k; add(poly([[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]]), '#F6C453'); });
+      add(rect(X(29), Y(98), 42 * k, 7 * k), '#5A1616');
+      add(ell(X(50), Y(108.5), 3.2 * k, 3.2 * k), '#F2B33D');
+      for (let i = 0; i < 9; i++) add(rect(X(39.5 + i * 2.6), Y(111), 1.5 * k, 30 * k), i % 2 ? '#B3182F' : '#E02A44');
+      add(rect(X(49.2), Y(111), 1.6 * k, 38 * k), '#F2B33D');
+    };
+    // ---- cành ----
+    const branch = (kind, withLantern) => {
+      const dao = kind === 'dao', bark = dao ? '#4A2721' : '#4B3A1E', hi = dao ? '#7A4A3C' : '#8B7546';
+      const cub = (P, t) => [0, 1].map((i) => (1 - t) ** 3 * P[0][i] + 3 * (1 - t) ** 2 * t * P[1][i] + 3 * (1 - t) * t * t * P[2][i] + t ** 3 * P[3][i]);
+      // thân chính uốn chữ S: gốc to bên trái dưới, ngọn mảnh bên phải trên
+      const M = [[0, 108], [52, 70], [96, 98], [218, 20]];
+      const at = (t) => cub(M, t);
+      const twig = (t0, dx1, dy1, dx2, dy2, dx3, dy3, w0) => {
+        const o = at(t0), T = [o, [o[0] + dx1, o[1] + dy1], [o[0] + dx2, o[1] + dy2], [o[0] + dx3, o[1] + dy3]];
+        add(limb(T[0], T[1], T[2], T[3], w0, w0 * 0.28), bark); return (t) => cub(T, t);
+      };
+      // nhánh phụ (vẽ trước để thân chính đè lên)
+      const up = twig(0.42, 10, -14, 22, -34, 40, -60, 4.2);      // nhánh vươn lên
+      const dn = twig(0.62, 8, 10, 18, 18, 30, 22, 3);            // nhánh rủ xuống
+      const tl = twig(0.16, -2, -12, -8, -22, -16, -30, 3.2);     // nhánh trái
+      add(limb(M[0], M[1], M[2], M[3], 13, 2.4), bark);
+      add(limb([4, 103], [54, 66], [98, 93], [214, 20], 2.6, 0.6), hi, null, 0, 0.75);
+      // lá non
+      const L1 = up(1), L2 = dn(1), L3 = tl(1), L4 = at(1);
+      leaf(L1[0], L1[1], 9, -1.2); leaf(L2[0], L2[1], 8, 0.5); leaf(L3[0], L3[1], 8, -2.2); leaf(L4[0], L4[1], 9, -0.4);
+      // hoa bám theo cành
+      const on = (p, dx, dy) => [p[0] + dx, p[1] + dy];
+      const F = [[at(0.3), 0, -6, 17], [up(0.55), 4, -2, 15], [at(0.55), 2, -7, 13], [dn(0.7), 2, 5, 12], [at(0.78), -2, -6, 12], [tl(0.75), 0, -2, 10], [up(0.95), 4, -4, 9], [at(0.93), 4, -4, 8]];
+      F.forEach(([p, dx, dy, r], i) => { const q = on(p, dx, dy); bloom(q[0], q[1], r, i * 0.7, kind); });
+      bud(...on(at(0.66), 3, 7), 3.8, 0.6, kind); bud(...on(up(0.25), -6, -2), 3.4, -0.8, kind); bud(...on(dn(0.35), 0, 6), 3.2, 0.3, kind); bud(...on(at(0.98), 6, -6), 3, 0.4, kind);
+      if (dao) { petalFall(40, 112, 6, 0.8); petalFall(150, 86, 5, -0.4); petalFall(196, 54, 4.5, 1.2); petalFall(92, 118, 4, 2.2); }
+      if (withLantern) { const hp = at(0.86); add(rect(hp[0] - 0.7, hp[1], 1.4, 18), '#7A5414'); lantern(hp[0] - 23, hp[1] + 16, 0.46); }
+    };
+    if (name === 'dao' || name === 'mai') { bloom(50, 50, 47, -Math.PI / 2, name); return { parts, w, h: 100 * s }; }
+    if (name === 'lantern') { lantern(0, 0, 1); return { parts, w, h: 150 * s }; }
+    if (name === 'daoBranch' || name === 'maiBranch') { branch(name === 'daoBranch' ? 'dao' : 'mai', false); return { parts, w, h: 122 * s }; }
+    if (name === 'daoLantern' || name === 'maiLantern') { branch(name === 'daoLantern' ? 'dao' : 'mai', true); return { parts, w, h: 122 * s }; }
+    return null;
+  }
+  // Đẩy biểu tượng vào danh sách nét vẽ (nhiều màu nếu có, nếu không thì một màu theo màu chữ)
+  function pushIcon(items, ic, x, y, fill) {
+    if (!ic) return;
+    if (ic.parts) ic.parts.forEach((p) => items.push({ t: 'p', d: p.d, x, y, fill: p.fill, stk: p.stk, sw: p.sw || 0, op: p.op, ro: 's', ic: 1 }));
+    else if (ic.d) items.push({ t: 'p', d: ic.d, x, y, fill, ro: 's' });
   }
   function capPath(w) {
     const s = w / 100, f = (v) => Math.round(v * s * 1000) / 1000;
@@ -21677,7 +21805,7 @@ module.exports = ZStream;
       col.forEach((r, i) => {
         y += i ? r.gap : 0;
         const x = align === 'left' ? 0 : align === 'right' ? W - r.w : (W - r.w) / 2;
-        if (r.cap) items.push({ t: 'p', d: cap.d, x, y, fill: icoFill, ro: 's' });
+        if (r.cap) pushIcon(items, cap, x, y, icoFill);
         else if (r.rule) items.push({ t: 'r', x, y, w: r.w, h: r.h, fill: ink.sub });
         else items.push({ t: 'p', d: r.sh.d, x: x - r.sh.ink.x1, y: y - r.sh.ink.y1, fill: r.sh.fill, sk: r.sh.sk, sw: r.sh.sw, ro: r.t ? 't' : 's', li: r.t ? 0 : undefined });
         y += r.h;
@@ -21704,7 +21832,7 @@ module.exports = ZStream;
     rows.forEach((r, i) => {
       y += i ? r.gap : 0;
       const x = colX + (nameLeft ? 0 : (cW - r.w) / 2);
-      if (r.cap) items.push({ t: 'p', d: cap.d, x, y, fill: icoFill, ro: 's' });
+      if (r.cap) pushIcon(items, cap, x, y, icoFill);
       else items.push({ t: 'p', d: r.sh.d, x: x - r.sh.ink.x1, y: y - r.sh.ink.y1, fill: r.sh.fill, ro: 's' });
       y += r.h;
     });
@@ -21731,14 +21859,14 @@ module.exports = ZStream;
     const items = [];
     const put = (sh, x, y, ro) => items.push({ t: 'p', d: sh.d, x: x - sh.ink.x1, y: y - sh.ink.y1, fill: sh.fill, sk: sh.sk, sw: sh.sw, ro, li: ro === 't' ? 0 : undefined, lw: ro === 't' ? W_(sh) : undefined, lh: ro === 't' ? H_(sh) : undefined });
     if (look === 'xuan') {
-      const ic = iName === 'none' ? null : iconPath(iName, wW * (/Branch/.test(iName) ? 0.62 : 0.3));
+      const ic = iName === 'none' ? null : iconPath(iName, wW * (/Branch|Lantern/.test(iName) ? 0.66 : iName === 'lantern' ? 0.2 : 0.3));
       const W = Math.max(wW, W_(yS), W_(tp), W_(sb));
       const cx = (w) => (align === 'left' ? 0 : align === 'right' ? W - w : (W - w) / 2);
       let y = 0;
       if (tp) { put(tp, cx(W_(tp)), y, 's'); y += H_(tp) + sSize * 0.9; }
       // cành hoa nằm phía trên, lệch phải, chỉ chạm nhẹ vào đỉnh chữ
       const wy = y + (ic ? ic.h * 0.55 : 0);
-      if (ic) items.push({ t: 'p', d: ic.d, x: cx(wW) + wW - ic.w * 0.62, y: wy - ic.h * 0.78, fill: icoFill, ro: 's' });
+      if (ic) pushIcon(items, ic, cx(wW) + wW - ic.w * 0.62, wy - ic.h * 0.78, icoFill);
       put(word, cx(wW), wy, 't');
       y = wy + wH;
       // năm đè lên chân chữ: tính theo đường chân chữ (baseline) nên kiểu chữ nào cũng cân
@@ -21747,13 +21875,13 @@ module.exports = ZStream;
       return { items, w: W, h: y };
     }
     // xuanSerif
-    const ic = iName === 'none' ? null : iconPath(iName, Math.max(wW * (/Branch/.test(iName) ? 0.34 : 0.16), 8 * k));
+    const ic = iName === 'none' ? null : iconPath(iName, Math.max(wW * (/Branch|Lantern/.test(iName) ? 0.42 : iName === 'lantern' ? 0.13 : 0.17), 8 * k));
     const ruleW = Math.max(wW * 0.16, 6 * k), rH = 0.25 * Math.max(0.8, k), gap = tSize * 0.12;
     const yRow = yS ? W_(yS) + 2 * (ruleW + gap) : 0;
     const W = Math.max(wW, yRow, W_(tp), W_(sb), ic ? ic.w : 0);
     const cx = (w) => (align === 'left' ? 0 : align === 'right' ? W - w : (W - w) / 2);
     let y = 0;
-    if (ic) { items.push({ t: 'p', d: ic.d, x: cx(ic.w), y, fill: icoFill, ro: 's' }); y += ic.h + tSize * 0.14; }
+    if (ic) { pushIcon(items, ic, cx(ic.w), y, icoFill); y += ic.h + tSize * 0.14; }
     if (tp) { put(tp, cx(W_(tp)), y, 's'); y += H_(tp) + tSize * 0.16; }
     put(word, cx(wW), y, 't'); y += wH + tSize * 0.2;
     if (yS) {
@@ -22414,7 +22542,7 @@ module.exports = ZStream;
       if (it.t === 'p') {
         let paint = ` fill="${it.fill}"`;
         if (it.ol) paint = ` fill="none" stroke="${it.fill}" stroke-width="${f3(it.ol)}" stroke-linejoin="round"`;
-        else if (it.sw) paint += ` stroke="${it.fill}" stroke-width="${f3(it.sw)}" stroke-linejoin="round"`;
+        else if (it.sw) paint += ` stroke="${it.stk || it.fill}" stroke-width="${f3(it.sw)}" stroke-linejoin="round"`;
         s += `<path transform="translate(${f3(it.x)} ${f3(it.y)})${it.sk ? ' skewX(-12)' : ''}" d="${it.d}"${paint}${op}/>`;
       } else if (it.t === 'c') s += `<circle cx="${f3(it.cx)}" cy="${f3(it.cy)}" r="${f3(it.r)}" fill="none" stroke="${it.fill}" stroke-width="${f3(it.sw)}"${op}/>`;
       else if (it.t === 'b') s += `<rect x="${f3(it.x + it.sw / 2)}" y="${f3(it.y + it.sw / 2)}" width="${f3(it.w - it.sw)}" height="${f3(it.h - it.sw)}" fill="none" stroke="${it.fill}" stroke-width="${f3(it.sw)}"${op}/>`;
@@ -23160,6 +23288,8 @@ const GRAD_PRESETS = [
 const TET_PRESETS = [
   ['Chữ XUÂN lớn · năm đè chân chữ · cành mai', { look: 'xuan', icon: 'maiBranch', title: 'Xuân', top: 'Happy New Year', by: '[TẾT]', sub: 'An khang · Thịnh vượng', big: true }],
   ['Chữ XUÂN lớn · năm đè chữ · cành đào', { look: 'xuan', icon: 'daoBranch', font: 'alexBrush', title: 'Xuân', top: '', by: '[TẾT]', sub: 'Vạn sự như ý', big: true }],
+  ['Chữ XUÂN lớn · cành mai treo đèn lồng', { look: 'xuan', icon: 'maiLantern', title: 'Xuân', top: 'Chúc mừng năm mới', by: '[TẾT]', sub: 'Vạn sự như ý', big: true }],
+  ['XUÂN chữ in · cành đào treo đèn lồng', { look: 'xuanSerif', icon: 'daoLantern', title: 'Xuân', top: 'Happy New Year', by: '[TẾT]', sub: 'An khang · Thịnh vượng', big: true }],
   ['XUÂN chữ in · năm giữa hai vạch · hoa mai', { look: 'xuanSerif', icon: 'mai', title: 'Xuân', top: 'Chúc mừng năm mới', by: '[TẾT]', sub: '[CANCHI]', big: true }],
   ['XUÂN [CANCHI] · chữ in · cành đào', { look: 'xuanSerif', icon: 'daoBranch', title: 'Xuân', top: 'Tết đoàn viên', by: '[CANCHI]', sub: 'Năm [TẾT]', big: true }],
   ['Hoa mai · Chúc mừng năm mới', { look: 'gradStack', icon: 'mai', font: 'playfairBold', title: 'Chúc mừng năm mới', sub: 'Xuân [CANCHI] · [TẾT]', top: 'An khang · Thịnh vượng', by: '', big: true }],
