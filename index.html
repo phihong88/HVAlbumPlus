@@ -369,6 +369,10 @@ html.mob .typo .tb .rw{opacity:1}
 html.mob #typoEdit{width:calc(100vw - 16px)}
 #typoEdit .teRow2 select{grid-column:1 / -1;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:5px 6px;color:inherit;font-size:12px}
 #typoEdit .teRow2 select[hidden]{display:none}
+/* khung hình đặc biệt (xé, tròn, vòm…): chỉ nhận chuột ở đúng phần ảnh nhìn thấy, để bấm được ảnh nằm bên dưới */
+.slot.shaped{pointer-events:none}
+.slot.shaped>.clip,.slot.shaped>.fh,.slot.shaped>.rh,.slot.shaped>.rhi,.slot.shaped>.grip,.slot.shaped>button{pointer-events:auto}
+.slot.sel.bglayer,.slot.fedit.bglayer{z-index:auto}
 
 #bVideo{display:none!important}
 
@@ -21209,8 +21213,10 @@ module.exports = ZStream;
     { k: 'name', name: 'Tên nhân vật (chữ ký)' },
     { k: 'grad', name: 'Biểu tượng bên trái · tên lớn' }, { k: 'gradStack', name: 'Biểu tượng ở giữa · xếp dọc' },
     { k: 'gradLine', name: 'Tên lớn · vạch dọc · biểu tượng' },
+    { k: 'xuan', name: 'Chữ Xuân lớn · năm đè chân chữ' }, { k: 'xuanSerif', name: 'Chữ in lớn · năm giữa hai vạch' },
   ];
   const isGrad = (l) => l === 'grad' || l === 'gradStack' || l === 'gradLine';
+  const isXuan = (l) => l === 'xuan' || l === 'xuanSerif';
   // Font không đủ dấu tiếng Việt → font thay thế cùng tinh thần
   const FALLBACK = { cinzel: 'playfair' };
 
@@ -21550,21 +21556,51 @@ module.exports = ZStream;
   }
 
   /* ---------------- Biểu tượng vector cho khối chữ (mũ cử nhân, Tết, Noel) ---------------- */
-  const ICON_LIST = [['cap', 'Mũ cử nhân'], ['mai', 'Hoa mai'], ['lantern', 'Đèn lồng'], ['star', 'Ngôi sao'], ['snow', 'Bông tuyết'], ['tree', 'Cây thông']];
+  const ICON_LIST = [['cap', 'Mũ cử nhân'], ['mai', 'Bông hoa mai'], ['maiBranch', 'Cành hoa mai'], ['dao', 'Bông hoa anh đào'], ['daoBranch', 'Cành hoa anh đào'],
+    ['lantern', 'Đèn lồng'], ['star', 'Ngôi sao'], ['snow', 'Bông tuyết'], ['tree', 'Cây thông'], ['none', 'Không biểu tượng']];
   // tỉ lệ bề ngang so với mũ (để các biểu tượng trông cân nhau)
-  const ICON_W = { cap: 1, mai: 1.35, lantern: 0.78, star: 0.85, snow: 0.95, tree: 0.8 };
+  const ICON_W = { cap: 1, mai: 0.78, dao: 0.78, maiBranch: 1.45, daoBranch: 1.45, lantern: 0.78, star: 0.85, snow: 0.95, tree: 0.8, none: 0.001 };
+  // màu riêng của hoa (vàng mai, hồng đào); biểu tượng khác theo màu chữ
+  const ICON_COLOR = { mai: '#E2A11B', maiBranch: '#E2A11B', dao: '#E0679A', daoBranch: '#E0679A' };
+  /* Một bông hoa 5 cánh vẽ RÕ từng cánh: cánh tách rời, nhuỵ giữa tách khỏi cánh, chỉ nhị toả giữa các cánh.
+   * notch = cánh có khía ở đầu (hoa anh đào). f = hàm làm tròn số theo tỉ lệ. */
+  function bloom(f, cx, cy, R, rot, notch) {
+    const P = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const at = (a, u, v) => { const c = Math.cos(a), s = Math.sin(a); return [cx + u * c - v * s, cy + u * s + v * c]; };
+    const q = (p) => f(p[0]) + ' ' + f(p[1]);
+    let d = '';
+    for (let k = 0; k < 5; k++) {
+      const a = rot + (k * 2 * Math.PI) / 5, r0 = R * 0.27;
+      const b = at(a, r0, 0);
+      if (notch) {
+        d += `M${q(b)}C${q(at(a, R * 0.42, -R * 0.5))} ${q(at(a, R * 0.98, -R * 0.52))} ${q(at(a, R, -R * 0.15))}L${q(at(a, R * 0.84, 0))}L${q(at(a, R, R * 0.15))}C${q(at(a, R * 0.98, R * 0.52))} ${q(at(a, R * 0.42, R * 0.5))} ${q(b)}Z`;
+      } else {
+        d += `M${q(b)}C${q(at(a, R * 0.4, -R * 0.5))} ${q(at(a, R * 1.02, -R * 0.5))} ${q(at(a, R, 0))}C${q(at(a, R * 1.02, R * 0.5))} ${q(at(a, R * 0.4, R * 0.5))} ${q(b)}Z`;
+      }
+      // chỉ nhị giữa hai cánh
+      const m = a + Math.PI / 5, w = R * 0.022, e1 = P(R * 0.2, m), e2 = P(R * 0.56, m), nx = -Math.sin(m) * w, ny = Math.cos(m) * w;
+      d += `M${f(e1[0] + nx)} ${f(e1[1] + ny)}L${f(e2[0] + nx)} ${f(e2[1] + ny)}L${f(e2[0] - nx)} ${f(e2[1] - ny)}L${f(e1[0] - nx)} ${f(e1[1] - ny)}Z`;
+      const t = P(R * 0.6, m), rr = R * 0.055;
+      d += `M${f(t[0] - rr)} ${f(t[1])}a${f(rr)} ${f(rr)} 0 1 0 ${f(2 * rr)} 0a${f(rr)} ${f(rr)} 0 1 0 ${f(-2 * rr)} 0Z`;
+    }
+    const rc = R * 0.15;
+    d += `M${f(cx - rc)} ${f(cy)}a${f(rc)} ${f(rc)} 0 1 0 ${f(2 * rc)} 0a${f(rc)} ${f(rc)} 0 1 0 ${f(-2 * rc)} 0Z`;
+    return d;
+  }
   function iconPath(name, w) {
     if (name === 'cap' || !ICON_W[name]) return capPath(w);
     const s = w / 100, f = (v) => Math.round(v * s * 1000) / 1000;
     const P = (pts) => 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join('L') + 'Z';
     const C = (cx, cy, r) => `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`;
     const rotP = (pts, cx, cy, a) => pts.map(([x, y]) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
-    const flower = (cx, cy, pr, dist, rot) => { let d = ''; for (let i = 0; i < 5; i++) { const a = rot + (i * 2 * Math.PI) / 5; d += C(cx + dist * Math.cos(a), cy + dist * Math.sin(a), pr); } return d + C(cx, cy, dist * 0.9); };
-    if (name === 'mai') {
-      // cành mai: thân cong + bông lớn, bông nhỏ, nụ
-      const br = P([[4, 96], [30, 70], [52, 58], [74, 52], [98, 46], [98, 49.5], [75, 56], [54, 62], [32, 74], [7, 99]]);
-      const tw = P([[30, 71], [26, 52], [20, 40], [22.5, 39], [29, 51], [33.5, 69]]);
-      return { d: br + tw + flower(58, 34, 12.5, 15, -Math.PI / 2) + flower(22, 32, 7, 8.5, -1.2) + C(86, 40, 4.6) + C(8, 80, 3.8), w, h: 100 * s };
+    if (name === 'none') return { d: '', w: 0.001, h: 0.001 };
+    if (name === 'mai' || name === 'dao') return { d: bloom(f, 50, 50, 49, -Math.PI / 2, name === 'dao'), w, h: 100 * s };
+    if (name === 'maiBranch' || name === 'daoBranch') {
+      // cành cong + 2 bông nở rõ cánh + nụ
+      const nt = name === 'daoBranch';
+      const br = P([[2, 70], [22, 58], [46, 50], [70, 40], [98, 30], [98, 33], [71, 43.5], [47, 54], [23, 62], [3, 73.5]]);
+      const tw = P([[46, 51], [54, 64], [62, 74], [60, 76], [52, 66], [44, 53]]);
+      return { d: br + tw + bloom(f, 34, 34, 20, -1.3, nt) + bloom(f, 76, 58, 14, -0.6, nt) + C(93, 25, 3.6) + C(64, 77, 3.2) + C(10, 62, 3) , w, h: 82 * s };
     }
     if (name === 'lantern') {
       const H = 160; // hộp 100 × 160
@@ -21624,6 +21660,7 @@ module.exports = ZStream;
     const rows = [];
     const capW = look === 'gradLine' ? Math.max(tSize * 0.75, 9 * k) : look === 'gradStack' ? Math.max(tSize * 1.05, 12 * k) : Math.max(tSize * 1.05, 11 * k);
     const cap = iconPath(o.icon || 'cap', capW * (ICON_W[o.icon] || 1));
+    const icoFill = o.iconFill || ink.title;
     const items = [];
     const lineRow = (sh, gap) => sh && rows.push({ sh, w: sh.ink.x2 - sh.ink.x1, h: sh.ink.y2 - sh.ink.y1, gap });
     if (look === 'gradStack') {
@@ -21640,7 +21677,7 @@ module.exports = ZStream;
       col.forEach((r, i) => {
         y += i ? r.gap : 0;
         const x = align === 'left' ? 0 : align === 'right' ? W - r.w : (W - r.w) / 2;
-        if (r.cap) items.push({ t: 'p', d: cap.d, x, y, fill: ink.title, ro: 's' });
+        if (r.cap) items.push({ t: 'p', d: cap.d, x, y, fill: icoFill, ro: 's' });
         else if (r.rule) items.push({ t: 'r', x, y, w: r.w, h: r.h, fill: ink.sub });
         else items.push({ t: 'p', d: r.sh.d, x: x - r.sh.ink.x1, y: y - r.sh.ink.y1, fill: r.sh.fill, sk: r.sh.sk, sw: r.sh.sw, ro: r.t ? 't' : 's', li: r.t ? 0 : undefined });
         y += r.h;
@@ -21667,12 +21704,67 @@ module.exports = ZStream;
     rows.forEach((r, i) => {
       y += i ? r.gap : 0;
       const x = colX + (nameLeft ? 0 : (cW - r.w) / 2);
-      if (r.cap) items.push({ t: 'p', d: cap.d, x, y, fill: ink.title, ro: 's' });
+      if (r.cap) items.push({ t: 'p', d: cap.d, x, y, fill: icoFill, ro: 's' });
       else items.push({ t: 'p', d: r.sh.d, x: x - r.sh.ink.x1, y: y - r.sh.ink.y1, fill: r.sh.fill, ro: 's' });
       y += r.h;
     });
     if (nameLeft) items.push({ t: 'r', x: nW + gap, y: H * 0.06, w: ruleW, h: H * 0.88, fill: ink.sub });
     return { items, w: nameLeft ? colX + cW : nameX + nW, h: H };
+  }
+
+  /* Chữ "Xuân" lớn kiểu thiệp Tết.
+   * xuan      : chữ thư pháp rất lớn, năm (chữ in giãn rộng) đè lên chân chữ, cành hoa ở góc trên phải
+   * xuanSerif : chữ in hoa lớn, dưới là năm nằm giữa hai vạch, bông hoa trên cùng */
+  function composeXuan(o) {
+    const { look, tf, tTrack, tfx, T, tSize, sSize, k, ink, align } = o;
+    const S = o.sub || '', top = o.top || '', yr = o.by || '';
+    const up = (x) => x.toLocaleUpperCase('vi');
+    const fS = pickFont('montserratMedium', S + top), fY = pickFont(look === 'xuan' ? 'playfairBold' : 'montserratMedium', yr);
+    const word = shapeLine(tf, T, tSize, tTrack, ink.title, tfx);
+    const wW = word.ink.x2 - word.ink.x1, wH = word.ink.y2 - word.ink.y1;
+    const yS = yr ? shapeLine(fY, up(yr), look === 'xuan' ? tSize * 0.36 : tSize * 0.2, look === 'xuan' ? 0.42 : 0.5, ink.sub) : null;
+    const tp = top ? shapeLine(fS, up(top), sSize * 1.05, 0.3, ink.sub) : null;
+    const sb = S ? shapeLine(fS, up(S), sSize * 0.95, 0.26, ink.sub) : null;
+    const W_ = (sh) => (sh ? sh.ink.x2 - sh.ink.x1 : 0), H_ = (sh) => (sh ? sh.ink.y2 - sh.ink.y1 : 0);
+    const iName = o.icon && o.icon !== 'cap' ? o.icon : 'maiBranch';
+    const icoFill = o.iconFill || ink.title;
+    const items = [];
+    const put = (sh, x, y, ro) => items.push({ t: 'p', d: sh.d, x: x - sh.ink.x1, y: y - sh.ink.y1, fill: sh.fill, sk: sh.sk, sw: sh.sw, ro, li: ro === 't' ? 0 : undefined, lw: ro === 't' ? W_(sh) : undefined, lh: ro === 't' ? H_(sh) : undefined });
+    if (look === 'xuan') {
+      const ic = iName === 'none' ? null : iconPath(iName, wW * (/Branch/.test(iName) ? 0.62 : 0.3));
+      const W = Math.max(wW, W_(yS), W_(tp), W_(sb));
+      const cx = (w) => (align === 'left' ? 0 : align === 'right' ? W - w : (W - w) / 2);
+      let y = 0;
+      if (tp) { put(tp, cx(W_(tp)), y, 's'); y += H_(tp) + sSize * 0.9; }
+      // cành hoa nằm phía trên, lệch phải, chỉ chạm nhẹ vào đỉnh chữ
+      const wy = y + (ic ? ic.h * 0.55 : 0);
+      if (ic) items.push({ t: 'p', d: ic.d, x: cx(wW) + wW - ic.w * 0.62, y: wy - ic.h * 0.78, fill: icoFill, ro: 's' });
+      put(word, cx(wW), wy, 't');
+      y = wy + wH;
+      // năm đè lên chân chữ: tính theo đường chân chữ (baseline) nên kiểu chữ nào cũng cân
+      if (yS) { const base = wy - word.ink.y1, yy = base - H_(yS) * 0.18; put(yS, cx(W_(yS)), yy, 's'); y = Math.max(y, yy + H_(yS)); }
+      if (sb) { y += sSize * 1.1; put(sb, cx(W_(sb)), y, 's'); y += H_(sb); }
+      return { items, w: W, h: y };
+    }
+    // xuanSerif
+    const ic = iName === 'none' ? null : iconPath(iName, Math.max(wW * (/Branch/.test(iName) ? 0.34 : 0.16), 8 * k));
+    const ruleW = Math.max(wW * 0.16, 6 * k), rH = 0.25 * Math.max(0.8, k), gap = tSize * 0.12;
+    const yRow = yS ? W_(yS) + 2 * (ruleW + gap) : 0;
+    const W = Math.max(wW, yRow, W_(tp), W_(sb), ic ? ic.w : 0);
+    const cx = (w) => (align === 'left' ? 0 : align === 'right' ? W - w : (W - w) / 2);
+    let y = 0;
+    if (ic) { items.push({ t: 'p', d: ic.d, x: cx(ic.w), y, fill: icoFill, ro: 's' }); y += ic.h + tSize * 0.14; }
+    if (tp) { put(tp, cx(W_(tp)), y, 's'); y += H_(tp) + tSize * 0.16; }
+    put(word, cx(wW), y, 't'); y += wH + tSize * 0.2;
+    if (yS) {
+      const x0 = cx(yRow), yc = y + H_(yS) / 2;
+      items.push({ t: 'r', x: x0, y: yc - rH / 2, w: ruleW, h: rH, fill: ink.sub });
+      put(yS, x0 + ruleW + gap, y, 's');
+      items.push({ t: 'r', x: x0 + ruleW + 2 * gap + W_(yS), y: yc - rH / 2, w: ruleW, h: rH, fill: ink.sub });
+      y += H_(yS);
+    }
+    if (sb) { y += sSize * 0.9; put(sb, cx(W_(sb)), y, 's'); y += H_(sb); }
+    return { items, w: W, h: y };
   }
 
   /* ---------------- Dựng khối chữ: tiêu đề + (đường chỉ) + phụ đề ---------------- */
@@ -21855,7 +21947,7 @@ module.exports = ZStream;
     /* Tự chọn 1 dòng hay 2 dòng: tìm cỡ lớn nhất vừa khung cho từng cách, rồi mới so.
      * Chỉ ngắt dòng khi chữ to hơn hẳn (≥ 1,35 lần) VÀ mỗi dòng tiêu đề không ngắn hơn dòng phụ;
      * tiêu đề ngắn (≤ 3 từ, ≤ 16 ký tự) luôn ưu tiên một dòng nếu vừa ở cỡ ≥ cỡ nhỏ nhất. */
-    const auto = !o.force && !o.wrap && !(look === 'poster' && !script) && !isGrad(look);
+    const auto = !o.force && !o.wrap && !(look === 'poster' && !script) && !isGrad(look) && !isXuan(look);
     if (auto) {
       const one = fitWith({ ...o, force: null }, 0), two = fitWith({ ...o, force: null }, 1);
       if (!two) return one; if (!one) return two;
@@ -21879,6 +21971,7 @@ module.exports = ZStream;
     if (look === 'poster' && !(o.font && SCRIPT.has(o.font))) tv = { ...tv, font: SCRIPT.has(tv.font) ? 'playfair' : tv.font, case: 'upper', track: 0.03 };
     if ((look === 'outline' || look === 'shadow3d') && !o.font && SCRIPT.has(tv.font)) tv = { font: look === 'outline' ? 'montserratSemiBold' : 'playfairBold', case: 'upper', track: look === 'outline' ? 0.14 : 0.06 };
     if (look === 'outline' && !SCRIPT.has(tv.font)) tv = { ...tv, case: 'upper' };
+    if (isXuan(look)) tv = look === 'xuan' ? { font: o.font || 'greatVibes', case: 'title', track: 0 } : { font: o.font || 'playfairBold', case: 'upper', track: 0.06 };
     if (isGrad(look)) tv = { font: o.font || 'cinzel', case: o.font && SCRIPT.has(o.font) ? 'title' : 'upper', track: o.font && SCRIPT.has(o.font) ? 0 : 0.02 };
     const fmt = o.fmt || {};
     const base = pickFont(tv.font, title);
@@ -21888,13 +21981,22 @@ module.exports = ZStream;
     const T = applyCase(title, script ? 'title' : tv.case);
     const S = sub ? applyCase(sub, 'upper') : '';
     const opt = script ? (OPT[base] || 1.3) : 1;
-    const big = look === 'poster' || look === 'overlap' || look === 'name' || isGrad(look);
+    const big = look === 'poster' || look === 'overlap' || look === 'name' || isGrad(look) || isXuan(look);
     const range = big ? (role === 'hero' ? [96, 36] : [80, 30]) : role === 'hero' ? [72, 24] : [58, 20];
     const subR = role === 'hero' ? [18, 11] : [16, 10];
     const tvx = { fk, track: script ? 0 : (tv.track || 0), fx: tvar };
     const ctx = { k, ink, align, title: T, look, top: o.top || '' };
     const tries = o.force && o.force.pt ? [o.force.pt] : [];
     if (!tries.length) for (let pt = range[0]; pt >= range[1] - 0.01; pt -= 0.5) tries.push(pt);
+    if (isXuan(look)) {
+      for (const pt of tries) {
+        const tSize = pt * PT * k * opt * (look === 'xuan' ? 1.5 : 1.15);
+        const sPt = Math.max(subR[1], Math.min(subR[0], Math.round(Math.min(pt, 60) * 0.3 * 2) / 2)), sSize = sPt * PT * k;
+        const b = composeXuan({ look, tf: fk, tTrack: tvx.track, tfx: tvar, T: T.replace(/\n/g, ' '), tSize, sSize, k, ink, align, sub: S, top: o.top || '', by: o.by || '', icon: o.icon, iconFill: o.iconFill });
+        if (o.force || (b.w <= maxW && b.h <= maxH)) { b.fmt = { align, bold: tvar.bold, italic: tvar.italic, pt, split: 0, look, font: o.font || '' }; return b; }
+      }
+      return null;
+    }
     if (isGrad(look)) {
       for (const pt of tries) {
         const tSize = pt * PT * k * opt;
@@ -21902,7 +22004,7 @@ module.exports = ZStream;
         const words = T.split(/\s+/).filter(Boolean);
         let lines = o.wrap ? wrapLines(fk, T, tSize, tvx.track, o.wrap) : T.includes('\n') ? T.split('\n') : words.length <= (look === 'gradStack' ? 2 : 3) ? words : splitBalanced(fk, T, tSize, tvx.track) || [T];
         if (look === 'gradStack' && !o.wrap && words.length <= 3 && words.join(' ').length <= 14) lines = [words.join(' ')];
-        const b = composeGrad({ look, tf: fk, tTrack: tvx.track, tfx: tvar, lines, tSize, sSize, k, ink, align, sub: S, top: o.top || '', by: o.by || '', icon: o.icon });
+        const b = composeGrad({ look, tf: fk, tTrack: tvx.track, tfx: tvar, lines, tSize, sSize, k, ink, align, sub: S, top: o.top || '', by: o.by || '', icon: o.icon, iconFill: o.iconFill });
         if (o.force || (b.w <= maxW && b.h <= maxH)) { b.fmt = { align, bold: tvar.bold, italic: tvar.italic, pt, split: 0, look, font: o.font || '' }; return b; }
       }
       return null;
@@ -22246,9 +22348,9 @@ module.exports = ZStream;
     const sc0 = Math.min(4, Math.max(0.3, t.scale || 1));
     // khung chữ kéo giãn: độ rộng (mm trên trang) → độ rộng nội dung trước khi phóng
     const wrap = t.wrapW && !t.vert ? Math.max(5, t.wrapW / sc0) : 0;
-    const args = { st, tv, title: title || sub, sub: title ? sub : '', role, k, align: t.align || (isGrad(t.look) ? 'center' : st.align), fmt: { bold: t.bold, italic: t.italic }, maxW: 2 * W * 0.95, maxH: H * 0.95, look: t.look, font: t.font, force: wrap && !force ? { pt: 40, split: 0 } : force, wrap,
+    const args = { st, tv, title: title || sub, sub: title ? sub : '', role, k, align: t.align || (isGrad(t.look) || isXuan(t.look) ? 'center' : st.align), fmt: { bold: t.bold, italic: t.italic }, maxW: 2 * W * 0.95, maxH: H * 0.95, look: t.look, font: t.font, force: wrap && !force ? { pt: 40, split: 0 } : force, wrap,
       top: tokens(t.top != null ? t.top : t.look === 'name' ? ((project.hero && project.hero.top) || 'Congratulations') : '', project),
-      by: tokens(t.by || '', project), icon: t.icon || 'cap' };
+      by: tokens(t.by || '', project), icon: t.icon || 'cap', iconFill: t.iconColor || (t.color ? null : ICON_COLOR[t.icon]) || null };
     const userInk = inkFor(t.color);
     let b = fitBlock({ ...args, ink: userInk || lightInk });
     if (!b) return null;
@@ -22986,8 +23088,8 @@ function teSync() {
   $$('#teLooks [data-look]').forEach((b) => b.classList.toggle('on', b.dataset.look === lk));
   $('#teFont').value = TE.fmt.font || '';
   $('#teV').classList.toggle('on', !!TE.fmt.vert);
-  const ex = lk === 'name' || /^grad/.test(lk);
-  $('#teExtra').hidden = !ex; $('#teIcon').hidden = !/^grad/.test(lk);
+  const ex = lk === 'name' || /^(grad|xuan)/.test(lk);
+  $('#teExtra').hidden = !ex; $('#teIcon').hidden = !/^(grad|xuan)/.test(lk);
   const t = TE.ops.get && TE.ops.get(), u = (t && t.under) || null;
   $('#teU').checked = !!(u && u.on);
   $('.teUnder').classList.toggle('off', !(u && u.on));
@@ -23056,9 +23158,13 @@ const GRAD_PRESETS = [
   ['Mũ cử nhân · tên chữ ký', { look: 'gradStack', font: 'greatVibes', title: 'Minh Anh', sub: 'Congratulations graduate', top: 'Class of [NĂM]', by: '', big: true }],
 ];
 const TET_PRESETS = [
+  ['Chữ XUÂN lớn · năm đè chân chữ · cành mai', { look: 'xuan', icon: 'maiBranch', title: 'Xuân', top: 'Happy New Year', by: '[TẾT]', sub: 'An khang · Thịnh vượng', big: true }],
+  ['Chữ XUÂN lớn · năm đè chữ · cành đào', { look: 'xuan', icon: 'daoBranch', font: 'alexBrush', title: 'Xuân', top: '', by: '[TẾT]', sub: 'Vạn sự như ý', big: true }],
+  ['XUÂN chữ in · năm giữa hai vạch · hoa mai', { look: 'xuanSerif', icon: 'mai', title: 'Xuân', top: 'Chúc mừng năm mới', by: '[TẾT]', sub: '[CANCHI]', big: true }],
+  ['XUÂN [CANCHI] · chữ in · cành đào', { look: 'xuanSerif', icon: 'daoBranch', title: 'Xuân', top: 'Tết đoàn viên', by: '[CANCHI]', sub: 'Năm [TẾT]', big: true }],
   ['Hoa mai · Chúc mừng năm mới', { look: 'gradStack', icon: 'mai', font: 'playfairBold', title: 'Chúc mừng năm mới', sub: 'Xuân [CANCHI] · [TẾT]', top: 'An khang · Thịnh vượng', by: '', big: true }],
   ['Đèn lồng bên trái · Xuân lớn', { look: 'grad', icon: 'lantern', font: 'playfairBold', title: 'Xuân [TẾT]', sub: 'Happy New Year', top: 'Vạn sự như ý', by: 'Xuân [CANCHI]', big: true }],
-  ['Hoa mai · chữ thư pháp', { look: 'gradStack', icon: 'mai', font: 'greatVibes', title: 'Tết sum vầy', sub: 'Năm mới bình an', top: 'Xuân [CANCHI]', by: '', big: true }],
+  ['Hoa anh đào · chữ thư pháp', { look: 'gradStack', icon: 'dao', font: 'greatVibes', title: 'Tết sum vầy', sub: 'Năm mới bình an', top: 'Xuân [CANCHI]', by: '', big: true }],
   ['Tên lớn · vạch dọc · đèn lồng', { look: 'gradLine', icon: 'lantern', font: 'playfairBold', title: 'Tết đoàn viên', sub: 'Xuân [TẾT]', top: 'Nhà là nơi để về', by: 'Gia đình …', big: true }],
 ];
 const NOEL_PRESETS = [
@@ -23068,7 +23174,7 @@ const NOEL_PRESETS = [
   ['Tên lớn · vạch dọc · bông tuyết', { look: 'gradLine', icon: 'snow', font: 'greatVibes', title: 'Giáng sinh', sub: 'An lành', top: 'Merry Christmas', by: '[NĂM]', big: true }],
 ];
 const DECOR = [
-  ['yearbook', '🎓 Tên kỷ yếu · mũ cử nhân', GRAD_PRESETS], ['tet', '🧧 Chữ Tết · hoa mai, đèn lồng', TET_PRESETS], ['noel', '🎄 Chữ Noel · ngôi sao, tuyết, cây thông', NOEL_PRESETS],
+  ['yearbook', '🎓 Tên kỷ yếu · mũ cử nhân', GRAD_PRESETS], ['tet', '🧧 Chữ Xuân · Tết · hoa mai, hoa đào, đèn lồng', TET_PRESETS], ['noel', '🎄 Chữ Noel · ngôi sao, tuyết, cây thông', NOEL_PRESETS],
 ];
 function pairItems(onPick) {
   const G = Typo.genreById(state.project.typo.genre);
@@ -23602,7 +23708,9 @@ function buildSpreadEl(sp, scale, o = {}) {
       u.innerHTML = `<path d="${Shared.shapePath(r.shape.paper, r, r.ext, p.bleedMm, !!o.bleed, ox, oy, scale)}" fill="#fbf9f4"/>`;
       box.appendChild(u);
     }
-    const s = el('div', 'slot' + (r.fill ? ' blk' : '') + (r.shape ? ' shaped' : ''));
+    // ảnh nền (phủ gần hết trang, hoặc mờ / mờ dần / nằm dưới cùng): khi chọn KHÔNG nâng lên trên, để không che các ảnh chồng lên nó
+    const bgLayer = !r.fill && !r.shape && ((r.w * r.h >= 0.45 * 2 * W * H) || st.blur || st.fade || (st.op != null && st.op < 0.7) || (r.z != null && r.z < 0));
+    const s = el('div', 'slot' + (r.fill ? ' blk' : '') + (r.shape ? ' shaped' : '') + (bgLayer ? ' bglayer' : ''));
     s.style.cssText = `left:${g.x * scale}px;top:${g.y * scale}px;width:${w}px;height:${h}px`;
     if (st.rot && !r.fill) s.style.transform = `rotate(${st.rot}deg)`;
     s.dataset.i = i;
