@@ -21076,7 +21076,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.13.0-web';
+  const VERSION = '1.13.1-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -22842,6 +22842,16 @@ if (typeof exports === 'object' && typeof module === 'object') {
     ['dao', 'Bông hoa đào'], ['daoBranch', 'Cành hoa đào'], ['daoLantern', 'Cành đào treo đèn lồng'], ['lantern', 'Đèn lồng đỏ'], ['star', 'Ngôi sao'], ['snow', 'Bông tuyết nét tròn'], ['snowFine', 'Bông tuyết nét mảnh'], ['snowHex', 'Bông tuyết tinh thể'], ['tree', 'Cây thông'], ['none', 'Không biểu tượng']];
   // tỉ lệ bề ngang so với mũ (để các biểu tượng trông cân nhau)
   const ICON_W = { cap: 1, mai: 0.8, dao: 0.8, maiBranch: 1.6, daoBranch: 1.6, maiLantern: 1.6, daoLantern: 1.6, lantern: 0.62, star: 0.85, snow: 0.95, snowFine: 0.95, snowHex: 0.95, tree: 0.8, none: 0.001 };
+  // Biểu tượng mặc định theo CHỦ ĐỀ album (khi người dùng chưa tự chọn): kỷ yếu → mũ cử nhân, Tết → hoa đào,
+  // Noel → bông tuyết, cưới / áo dài → hoa đào, gia đình · em bé · du lịch · sự kiện → ngôi sao
+  const GENRE_ICON = { yearbook: 'cap', tet: 'dao', noel: 'snowFine', prewedding: 'dao', journalism: 'dao', fashion: 'dao', family: 'star', newborn: 'star', travel: 'star', event: 'star' };
+  function resolveIcon(look, genre, icon) {
+    if (icon) return icon;
+    let b = GENRE_ICON[genre] || 'dao';
+    // chữ Xuân lớn đi với cành hoa
+    if (look === 'xuan' && (b === 'dao' || b === 'mai')) b += 'Branch';
+    return b;
+  }
   // màu riêng của hoa (vàng mai, hồng đào); biểu tượng khác theo màu chữ
   const ICON_COLOR = { mai: '#E2A11B', maiBranch: '#E2A11B', dao: '#E0679A', daoBranch: '#E0679A' };
   /* Một bông hoa 5 cánh vẽ RÕ từng cánh: cánh tách rời, nhuỵ giữa tách khỏi cánh, chỉ nhị toả giữa các cánh.
@@ -23113,7 +23123,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
     const bb = by ? shapeLine(fB, up(by), sSize * 0.62, 0.12, ink.sub) : null;
     const rows = [];
     const capW = look === 'gradLine' ? Math.max(tSize * 0.75, 9 * k) : look === 'gradStack' ? Math.max(tSize * 1.05, 12 * k) : Math.max(tSize * 1.05, 11 * k);
-    const cap = iconPath(o.icon || 'cap', capW * (ICON_W[o.icon] || 1));
+    const cap = iconPath(o.icon || 'cap', capW * (ICON_W[o.icon || 'cap'] || 1));
     const icoFill = o.iconFill || (/^snow|star/.test(o.icon || '') ? ink.sub : ink.title);
     const items = [];
     const lineRow = (sh, gap) => sh && rows.push({ sh, w: sh.ink.x2 - sh.ink.x1, h: sh.ink.y2 - sh.ink.y1, gap });
@@ -23176,7 +23186,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
     const lead = tSize * 0.18;
     let tW = 0, tH = 0; rows.forEach((r, i) => { tW = Math.max(tW, W_(r)); tH += H_(r) + (i ? lead : 0); });
     const capH = Math.max(H_(rows[0]), tSize * 0.62);
-    const iName = o.icon && o.icon !== 'cap' ? o.icon : 'dao';
+    const iName = o.icon || 'dao';
     const ic = iName === 'none' ? null : iconPath(iName, capH * 1.3 * (/Branch|Lantern/.test(iName) ? 2.2 : iName === 'lantern' ? 0.62 : 1));
     const gap = ic ? Math.max(tSize * 0.28, 1.5 * k) : 0, iW = ic ? ic.w : 0;
     const sub = S ? shapeLine(pickFont((st && st.sub && st.sub.font) || 'montserratMedium', S), S.toLocaleUpperCase('vi'), sSize, (st && st.sub && st.sub.track) || 0.22, ink.sub) : null;
@@ -23216,7 +23226,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
     const tp = top ? shapeLine(fS, up(top), sSize * 1.05, 0.3, ink.sub) : null;
     const sb = S ? shapeLine(fS, up(S), sSize * 0.95, 0.26, ink.sub) : null;
     const W_ = (sh) => (sh ? sh.ink.x2 - sh.ink.x1 : 0), H_ = (sh) => (sh ? sh.ink.y2 - sh.ink.y1 : 0);
-    const iName = o.icon && o.icon !== 'cap' ? o.icon : 'maiBranch';
+    const iName = o.icon || 'daoBranch';
     const icoFill = o.iconFill || (/^snow|star/.test(iName) ? ink.sub : ink.title);
     const items = [];
     const put = (sh, x, y, ro) => items.push({ t: 'p', d: sh.d, x: x - sh.ink.x1, y: y - sh.ink.y1, fill: sh.fill, sk: sh.sk, sw: sh.sw, ro, li: ro === 't' ? 0 : undefined, lw: ro === 't' ? W_(sh) : undefined, lh: ro === 't' ? H_(sh) : undefined });
@@ -23850,7 +23860,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
     const wrap = t.wrapW && !t.vert ? Math.max(5, t.wrapW / sc0) : 0;
     const args = { st, tv, title: title || sub, sub: title ? sub : '', role, k, align: t.align || (isGrad(t.look) || isXuan(t.look) ? 'center' : st.align), fmt: { bold: t.bold, italic: t.italic }, maxW: 2 * W * 0.95, maxH: H * 0.95, look: t.look, font: t.font, force: wrap && !force ? { pt: 40, split: 0 } : force, wrap,
       top: tokens(t.top != null ? t.top : t.look === 'name' ? ((project.hero && project.hero.top) || 'Congratulations') : '', project),
-      by: tokens(t.by || '', project), icon: t.icon || 'cap', iconFill: t.iconColor || (t.color ? null : ICON_COLOR[t.icon]) || null };
+      by: tokens(t.by || '', project), icon: resolveIcon(t.look, G.id, t.icon), iconFill: t.iconColor || (t.color ? null : ICON_COLOR[resolveIcon(t.look, G.id, t.icon)]) || null };
     const userInk = inkFor(t.color);
     let b = fitBlock({ ...args, ink: userInk || lightInk });
     if (!b) return null;
@@ -23925,7 +23935,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
 
   // Biểu tượng rời (dùng cho khung viền trang): trả về { svg, w, h } toạ độ gốc 0,0
   function iconSvg(name, w, fill) { const ic = iconPath(name, w), items = []; pushIcon(items, ic, 0, 0, fill || '#B3141E'); return { svg: toSvg({ items, x: 0, y: 0 }), w: ic.w, h: ic.h }; }
-  return { GENRES, FONT_FILES, FONT_CHOICES, LOOKS, init, ready, layoutAlbum, layoutManual, suggestSpot, toSvg, genreById, ICON_LIST, iconSvg, _freeZones: freeZones, _fitBlock: fitBlock };
+  return { GENRES, FONT_FILES, FONT_CHOICES, LOOKS, init, ready, layoutAlbum, layoutManual, suggestSpot, toSvg, genreById, ICON_LIST, iconSvg, resolveIcon, _freeZones: freeZones, _fitBlock: fitBlock };
 });
 
 </script>
@@ -24855,6 +24865,7 @@ function teSync() {
   $('#teV').classList.toggle('on', !!TE.fmt.vert);
   const ex = lk === 'name' || /^(grad|xuan|iconLine)/.test(lk);
   $('#teExtra').hidden = !ex; $('#teIcon').hidden = !/^(grad|xuan|iconLine)/.test(lk); $('#teTop').hidden = $('#teBy').hidden = lk === 'iconLine';
+  { const t1 = TE.ops.get && TE.ops.get(); $('#teIcon').value = Typo.resolveIcon(lk, state.project.typo.genre, t1 && t1.icon); }
   const t = TE.ops.get && TE.ops.get(), u = (t && t.under) || null;
   $('#teU').checked = !!(u && u.on);
   $('.teUnder').classList.toggle('off', !(u && u.on));
@@ -24918,7 +24929,7 @@ function renderTypoLib() {
   } else {
     const [t, s2] = G.pairs[0];
     head('Kiểu trình bày cho “' + t + '”');
-    Typo.LOOKS.forEach((L) => list.appendChild(card({ title: t, sub: s2, look: L.k, icon: /^(grad|xuan|iconLine)/.test(L.k) ? ({ tet: 'dao', noel: 'snowFine', yearbook: 'cap' }[G.id] || 'dao') : undefined }, L.name)));
+    Typo.LOOKS.forEach((L) => list.appendChild(card({ title: t, sub: s2, look: L.k }, L.name)));
   }
 }
 // Bảng sửa chữ trôi nổi: kéo thanh tiêu đề để dời, nhớ vị trí; nút thu gọn
@@ -24948,8 +24959,8 @@ function teLookPreviews() {
     const t = (TE.ops.get && TE.ops.get()) || {};
     const base = { title: $('#teTitle').value.trim() || 'Tiêu đề', sub: $('#teSub').value.trim(), font: t.font, v: t.v, top: t.top, by: t.by };
     $$('#teLooks [data-look]').forEach((b) => {
-      const k = b.dataset.look, icon = /^(grad|xuan|iconLine)/.test(k) ? t.icon || 'dao' : undefined;
-      const pv = typoPreview({ ...base, look: k, icon });
+      const k = b.dataset.look;
+      const pv = typoPreview({ ...base, look: k, icon: t.icon });
       $('.lkPv', b).innerHTML = pv;
     });
   }, 160);
@@ -24964,7 +24975,7 @@ function openTypoEdit(sp, key, rect) {
   const box = $('#typoEdit');
   $('#teTitle').value = tel.title || ''; $('#teSub').value = tel.sub || '';
   const t0 = TE.ops.get && TE.ops.get();
-  $('#teTop').value = (t0 && t0.top) || ''; $('#teBy').value = (t0 && t0.by) || ''; $('#teIcon').value = (t0 && t0.icon) || 'cap';
+  $('#teTop').value = (t0 && t0.top) || ''; $('#teBy').value = (t0 && t0.by) || ''; $('#teIcon').value = Typo.resolveIcon(t0 && t0.look, state.project.typo.genre, t0 && t0.icon);
   box.hidden = false; box.classList.remove('mini'); teSync(); teLookPreviews();
   const bw = box.offsetWidth, bh = box.offsetHeight;
   if (TE_POS.left != null && !isMobile()) {
