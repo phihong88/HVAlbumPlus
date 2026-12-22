@@ -546,6 +546,15 @@ html.mob #mobNav button{font-size:10px;padding:0 1px;min-width:0;white-space:now
 html.mob #mobNav button svg{width:19px;height:19px}
 html.mob #pfPop{left:8px!important;right:8px;width:auto;top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom));max-height:68dvh}
 #setHero{margin-top:4px;height:42px}
+/* điện thoại: Hoàn tác / Làm lại nổi ở góc dưới trái, thẳng hàng với ô thu phóng; Thông tin ở ngoài cùng bên phải */
+#urPill{position:absolute;left:16px;bottom:14px;z-index:20;align-items:center;gap:2px;padding:3px;background:rgba(32,32,35,.92);border:1px solid var(--ln);border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#urPill .ib{width:38px;height:34px;border:0;background:transparent}
+html.mob #urPill{left:8px;bottom:8px}
+html.mob #zoomPill{right:8px}
+html.mob #zoomPill .ib{width:38px;height:34px}
+html.mob #bUndo,html.mob #bRedo{display:none}
+html.mob #bInfo{order:99;margin-left:auto}
+html.mob #spreadHost{padding-bottom:96px}
 
 </style>
 </head>
@@ -602,6 +611,7 @@ html.mob #pfPop{left:8px!important;right:8px;width:auto;top:auto!important;botto
   <main id="stage">
     <div class="cvBox">
       <div id="canvasWrap"><div id="spreadHost"></div></div>
+      <div id="urPill" class="mobOnly"><button id="mUndo" class="ib" title="Hoàn tác"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button><button id="mRedo" class="ib" title="Làm lại"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button></div>
       <div id="zoomPill">
         <button id="bZoomOut" class="ib" title="Thu nhỏ trang (Ctrl −)"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
         <span id="zoomLbl">100%</span>
@@ -23128,7 +23138,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.15.1-web';
+  const VERSION = '1.15.2-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -29550,7 +29560,7 @@ function renderStage() {
   }
   if (state.lastSel !== state.sel) { state.tsel = null; state.fedit = null; state.lastSel = state.sel; clearMsel(); }
   const b = p.bleedMm, pad = 56;
-  const fit = Math.max(0.05, Math.min((wrap.clientWidth - pad) / (2 * p.page.w + 2 * b), (wrap.clientHeight - pad - 44) / (p.page.h + 2 * b))); // chừa chỗ cho ô thu phóng
+  const fit = Math.max(0.05, Math.min((wrap.clientWidth - pad) / (2 * p.page.w + 2 * b), (wrap.clientHeight - pad - (isMobile() ? 120 : 44)) / (p.page.h + 2 * b))); // chừa chỗ cho ô thu phóng (điện thoại: thêm chỗ cho chấm xoay & nút hoàn tác)
   const sc = fit * state.view;
   $('#zoomLbl').textContent = Math.round(state.view * 100) + '%';
   wrap.classList.toggle('zoomed', state.view > 1.001);
@@ -29605,9 +29615,7 @@ function addRotHandles(s, sp, i, r) {
   let ox = 0, oy = 0;
   if (inHost) { const a = spr.getBoundingClientRect(), b = H0.getBoundingClientRect(); ox = a.left - b.left; oy = a.top - b.top; }
   host.style.cssText = `left:${parseFloat(s.style.left) + ox}px;top:${parseFloat(s.style.top) + oy}px;width:${s.style.width};height:${s.style.height};transform:${s.style.transform || 'none'}`;
-  // khung phủ kín cả tờ (ảnh đơn / ảnh tràn): xoay khung trông như xoay ảnh và để lộ góc trống → chỉ cho xoay ảnh bên trong
-  const P = state.project, fullSheet = r.x <= 0.5 && r.y <= 0.5 && r.x + r.w >= 2 * P.page.w - 0.5 && r.y + r.h >= P.page.h - 0.5 && !(r.style && r.style.rot);
-  if (!fullSheet) ['nw', 'ne', 'sw', 'se'].forEach((c) => { const hd = el('div', 'rh ' + c); hd.title = 'Kéo để xoay CẢ KHUNG ảnh (giữ Shift: từng nấc 15°)'; hd.addEventListener('pointerdown', (e) => startRotate(e, sp, i, s)); host.appendChild(hd); });
+  ['nw', 'ne', 'sw', 'se'].forEach((c) => { const hd = el('div', 'rh ' + c); hd.title = 'Kéo để xoay CẢ KHUNG ảnh (giữ Shift: từng nấc 15°)'; hd.addEventListener('pointerdown', (e) => startRotate(e, sp, i, s)); host.appendChild(hd); });
   const d = sp.slots[i];
   if (d && d.photoId && pById[d.photoId] && s.offsetWidth > 70 && s.offsetHeight > 70)
     ['nw', 'ne', 'sw', 'se'].forEach((c) => { const hd = el('div', 'rhi ' + c); hd.title = 'Kéo để xoay ẢNH bên trong khung (khung giữ nguyên · Shift: từng nấc 15°)'; hd.addEventListener('pointerdown', (e) => startRotate(e, sp, i, s, true)); host.appendChild(hd); });
@@ -30257,6 +30265,7 @@ function bindMobile() {
   addCloseX();
   $('#bSettings').onclick = openSettings;
   $('#setDone').onclick = closeSettings;
+  $('#mUndo').onclick = () => $('#bUndo').click(); $('#mRedo').onclick = () => $('#bRedo').click();
   $('#setHero').onclick = () => { closeSettings(); $('#bHero').click(); };
   $('#setDlg').addEventListener('click', (e) => { if (e.target.id === 'setDlg') closeSettings(); });
   $$('#mobNav [data-m]').forEach((b) => (b.onclick = () => {
