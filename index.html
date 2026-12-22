@@ -503,6 +503,12 @@ button.gold{background:linear-gradient(180deg,#cacacd,#afafb2);box-shadow:0 2px 
 button.gold:hover{filter:brightness(1.06)}
 #toast{backdrop-filter:blur(8px)}
 html.mob #mobNav button[hidden]{display:none}
+/* hộp thoại luôn nằm trên thanh tab dưới; nút Đóng/Xuất luôn nhìn thấy (dính đáy khung) */
+.modal{z-index:120}
+.modal .card{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.modal .card>.row.end{position:sticky;bottom:-20px;margin:12px -22px -20px;padding:12px 22px calc(14px + env(safe-area-inset-bottom));background:var(--p1);border-top:1px solid var(--ln);z-index:2}
+html.mob .modal{align-items:flex-start;padding-top:max(12px,env(safe-area-inset-top))}
+html.mob .vprev canvas{max-height:34vh}
 
 </style>
 </head>
