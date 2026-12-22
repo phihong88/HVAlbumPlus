@@ -143,7 +143,7 @@ input[type=number]{width:62px}
 .tpl svg .zl{fill:#a39d92}
 
 .typo .tb .rz{fill:var(--gold);opacity:0;cursor:nwse-resize}
-.typo .tb:hover .rz,.typo .tb.sel .rz{opacity:1}
+
 
 
 /* ---- Logo ---- */
@@ -308,7 +308,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #mobNav,#mobClose{display:none}
 /* bật bằng JS: màn hình ≤ 760px, hoặc máy cảm ứng (iPad, máy tính bảng) ≤ 1100px */
 html.mob,html.mob body{overscroll-behavior:none}
-html.mob #app{grid-template-columns:minmax(0,1fr);grid-template-rows:46px minmax(0,1fr) auto 78px 56px}
+html.mob #app{grid-template-columns:minmax(0,1fr);grid-template-rows:calc(46px + env(safe-area-inset-top)) minmax(0,1fr) auto calc(56px + env(safe-area-inset-bottom));position:fixed;inset:0;height:auto}
 html.mob #top{grid-column:1;gap:6px;padding:0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 html.mob #top::-webkit-scrollbar{display:none}
 html.mob #top>*{flex:0 0 auto}
@@ -363,7 +363,7 @@ html.mob .rhi{width:24px;height:24px}
 
 /* khung chữ: tay nắm cạnh trái/phải để giãn độ rộng (chữ tự xuống dòng) */
 .typo .tb .rw{fill:#fff;stroke:var(--gold);stroke-width:1.2px;vector-effect:non-scaling-stroke;opacity:0;cursor:ew-resize}
-.typo .tb:hover .rw,.typo .tb.sel .rw{opacity:1}
+
 #typoEdit .teRow2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #typoEdit .teRow2[hidden]{display:none}
 #typoEdit .teRow2 input{font-size:11px;letter-spacing:.06em}
@@ -376,7 +376,6 @@ html.mob .rhi{width:24px;height:24px}
 #typoEdit .teUnder select{flex:1;min-width:0}
 .teUnder.off select,.teUnder.off .teRng{opacity:.4;pointer-events:none}
 .teUnder button{font-size:11.5px;padding:4px 8px}
-html.mob .typo .tb .rw{opacity:1}
 html.mob #typoEdit{width:calc(100vw - 16px)}
 #typoEdit .teRow2 select{grid-column:1 / -1;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:5px 6px;color:inherit;font-size:12px}
 #typoEdit .teRow2 select[hidden]{display:none}
@@ -556,6 +555,37 @@ html.mob #bUndo,html.mob #bRedo{display:none}
 html.mob #bInfo{order:99;margin-left:auto}
 html.mob #spreadHost{padding-bottom:96px}
 
+/* ===== 1.15.3 ===== */
+/* tay nắm khung chữ: chỉ hiện (và chỉ nhận chạm) khi chữ đang được chọn; phần nhìn thấy mảnh, vùng chạm rộng trong suốt */
+.typo .tb .rw,.typo .tb .rz{opacity:0;pointer-events:none}
+.typo .tb.sel .rw,.typo .tb.sel .rz{opacity:1;pointer-events:auto}
+.typo .tb .hz{fill:transparent;stroke:none;pointer-events:all}
+html.mob .typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}
+/* lớp trang nằm gọn bên dưới các nút nổi (hoàn tác, thu phóng) */
+#canvasWrap{isolation:isolate}
+/* điện thoại: thanh trên chừa tai thỏ / thanh trạng thái khi mở từ Màn hình chính; thanh dưới nằm trong lưới nên không còn dải trống */
+html.mob #top{padding-top:env(safe-area-inset-top);padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+html.mob.pwa #app{bottom:auto;height:100vh}
+html.mob #mobNav{position:relative;left:auto;right:auto;bottom:auto;height:auto;min-width:0}
+html.mob #mobNav button{height:56px}
+html.mob #left{bottom:calc(56px + env(safe-area-inset-bottom))}
+html.mob #flip #fx{top:calc(12px + env(safe-area-inset-top))}
+html.mob #sizePop{top:calc(60px + env(safe-area-inset-top));width:auto;left:8px;right:8px;transform:none}
+/* bảng Mẫu chữ trên điện thoại */
+html.mob #tabTypo .tyHint{display:none}
+html.mob #tyChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:0;flex:none}
+html.mob #tyChips::-webkit-scrollbar{display:none}
+html.mob #tyChips button{flex:0 0 auto}
+/* trình đơn giữ tay trên điện thoại: bấm mục có › thì mở ngay trong bảng */
+html.mob .ctx.root{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;z-index:130}
+html.mob .ctx .it{padding:11px 12px}
+/* ảnh vừa xuất trên iPhone */
+.saveOut{display:flex;flex-direction:column;gap:10px}
+.saveOut button{height:46px;font-size:15px}
+.saveGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.saveGrid img{width:100%;height:auto;display:block;border-radius:4px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+.ctx .it.back{font-weight:600;color:var(--gold);border-bottom:1px solid var(--ln);border-radius:5px 5px 0 0}
+
 </style>
 </head>
 <body>
@@ -693,10 +723,11 @@ html.mob #spreadHost{padding-bottom:96px}
     </label>
     <label class="chk"><input type="checkbox" id="exBleed" checked> Kèm lề xén (bleed 3 mm)</label>
     <label>Tên file <input id="exName"></label>
-    <div class="row"><button id="exDir">Chọn thư mục lưu…</button><span id="exDirLbl" class="mu"></span></div>
+    <div class="row" id="exDirRow"><button id="exDir">Chọn thư mục lưu…</button><span id="exDirLbl" class="mu"></span></div>
     <div id="exInfo" class="mu"></div>
     <div class="pbar"><i id="exBar"></i></div>
     <div id="exMsg" class="mu"></div>
+    <div id="exOut" class="saveOut" hidden></div>
     <div class="row end"><button id="exCancel">Đóng</button><button id="exStart" class="gold">Bắt đầu xuất</button></div>
   </div>
 </div>
@@ -795,6 +826,7 @@ html.mob #spreadHost{padding-bottom:96px}
     <div id="vInfo" class="mu"></div>
     <div class="pbar"><i id="vBar"></i></div>
     <div id="vMsg" class="mu"></div>
+    <div id="vOut" class="saveOut" hidden></div>
     <div class="row end"><button id="vClose">Đóng</button><button id="vStart" class="gold">Xuất video MP4</button></div>
   </div>
 </div>
@@ -23138,7 +23170,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.15.2-web';
+  const VERSION = '1.15.4-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -23355,7 +23387,11 @@ if (typeof exports === 'object' && typeof module === 'object') {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   let outHandle = null;
+  // iPhone / iPad: không có khái niệm chọn thư mục. Gom file lại, giao diện hiện nút “Lưu vào Ảnh” (bảng chia sẻ của iOS)
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let kept = [];
   async function writeOut(name, blob) {
+    if (IOS) { kept.push(new File([blob], name, { type: blob.type })); return name; }
     if (outHandle) { const fh = await outHandle.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); }
     else { download(blob, name); await new Promise((r) => setTimeout(r, 400)); }
     return name;
@@ -23376,7 +23412,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
   const safeName = (s) => String(s || 'album').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'album';
   let exCb = null, exCancel = false;
   async function runExport(job) {
-    exCancel = false;
+    exCancel = false; kept = [];
     const L = await licStatus(); if (!L.ok) return { ok: false, error: 'Phần mềm chưa kích hoạt hoặc key đã hết hạn' };
     try {
       const { project, format, mode, bleed } = job;
@@ -23417,7 +23453,8 @@ if (typeof exports === 'object' && typeof module === 'object') {
         pdf.setTitle(base); pdf.setProducer('HV Album+'); pdf.setCreator('HV Album+');
         files.push(await writeOut(base + '.pdf', new Blob([await pdf.save()], { type: 'application/pdf' })));
       }
-      return { ok: true, files };
+      const out = kept; kept = [];
+      return { ok: true, files, out };
     } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
   }
   /* ---------- bản quyền ---------- */
@@ -23582,8 +23619,8 @@ if (typeof exports === 'object' && typeof module === 'object') {
       const blob = new Blob([V.target.buffer], { type: 'video/mp4' });
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = lastUrl; a.download = V.out; document.body.appendChild(a); a.click(); a.remove();
-      const r = { ok: true, file: V.out, url: lastUrl, mb: blob.size / 1048576, noAudio: V.noAudio };
+      if (!IOS) { const a = document.createElement('a'); a.href = lastUrl; a.download = V.out; document.body.appendChild(a); a.click(); a.remove(); }
+      const r = { ok: true, out: IOS ? [new File([blob], V.out, { type: 'video/mp4' })] : null, file: V.out, url: lastUrl, mb: blob.size / 1048576, noAudio: V.noAudio };
       return r;
     } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
     finally { V = null; if (wake) { try { wake.release(); } catch (e) { /* bỏ qua */ } wake = null; } }
@@ -23618,7 +23655,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
       if (!f) return null;
       try { return { data: JSON.parse(await f.text()), filePath: null }; } catch (e) { alert('File dự án không đọc được'); return null; }
     },
-    runExport, cancelExport: () => { exCancel = true; }, onExportProgress: (cb) => (exCb = cb),
+    ios: IOS, runExport, cancelExport: () => { exCancel = true; }, onExportProgress: (cb) => (exCb = cb),
     showInFolder: () => {},
     // video
     videoRaw: true, videoMaxPx: () => (isPhone() ? 2560 * 1440 : Infinity),
@@ -26809,7 +26846,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
   }
   function layoutManual(project, sp, pById, t) {
     if (!ready() || !t) return null;
-    const G = genreById(project.typo && project.typo.genre), st = G.style;
+    const G = genreById(t.genre || (project.typo && project.typo.genre)), st = G.style;
     const W = project.page.w, H = project.page.h;
     const k = Math.min(1.2, Math.max(0.72, (2 * W) / 600));
     const year = albumYear(project);
@@ -28338,11 +28375,13 @@ function typoLayer(list, sp, interactive) {
   list.forEach(({ key, el: tel }) => {
     let g = typoSvg(sp, key, tel);
     if (interactive) {
-      const b = tel.bbox, pad = 3, hs = (isMobile() ? 18 : 10) / state.scale; // tay nắm ~10px trên màn hình
-      const side = tel.rot ? '' : `<rect class="rw" data-s="l" x="${b.x - pad - hs * 0.3}" y="${b.y + b.h / 2 - hs}" width="${hs * 0.6}" height="${hs * 2}" rx="${hs * 0.3}"/>` +
-        `<rect class="rw" data-s="r" x="${b.x + b.w + pad - hs * 0.3}" y="${b.y + b.h / 2 - hs}" width="${hs * 0.6}" height="${hs * 2}" rx="${hs * 0.3}"/>`;
+      const b = tel.bbox, pad = 3;
+      const px = 1 / state.scale, mob = isMobile(), vw = 5 * px, vh = Math.min((mob ? 20 : 18) * px, (b.h + 2 * pad) * 0.6), cy = b.y + b.h / 2; // phần nhìn thấy: mảnh, không cao quá khối chữ
+      const hIn = (mob ? 6 : 4) * px, hOut = (mob ? 20 : 6) * px, hh = Math.max(vh, Math.min((mob ? 40 : 20) * px, b.h + 2 * pad)); // vùng chạm: lấn ra ngoài, ít lấn vào chữ
+      const bar = (sd, ex) => `<g class="rw" data-s="${sd}"><rect class="hz" x="${sd === 'l' ? ex - hOut : ex - hIn}" y="${cy - hh / 2}" width="${hIn + hOut}" height="${hh}"/><rect x="${ex - vw / 2}" y="${cy - vh / 2}" width="${vw}" height="${vh}" rx="${vw / 2}"/></g>`;
+      const side = tel.rot ? '' : bar('l', b.x - pad) + bar('r', b.x + b.w + pad);
       g = `<g class="tb${state.tsel === key || state.msel.t.has(key) ? ' sel' : ''}" data-k="${key}"><rect class="hit" x="${b.x - pad}" y="${b.y - pad}" width="${b.w + 2 * pad}" height="${b.h + 2 * pad}" vector-effect="non-scaling-stroke" stroke-width="1"/>${g}` +
-        `<rect class="rz" x="${b.x + b.w + pad - hs / 2}" y="${b.y + b.h + pad - hs / 2}" width="${hs}" height="${hs}"/>${side}</g>`;
+        `${side}<g class="rz"><rect class="hz" x="${b.x + b.w + pad - hIn}" y="${b.y + b.h + pad - hIn}" width="${hIn + hOut}" height="${hIn + hOut}"/><rect x="${b.x + b.w + pad - 4.5 * px}" y="${b.y + b.h + pad - 4.5 * px}" width="${9 * px}" height="${9 * px}"/></g></g>`;
     }
     inner += g;
   });
@@ -28452,7 +28491,7 @@ function wireTypo(g, tel, sp, key) {
     selectTypo(key);
     showMenu(e.clientX, e.clientY, [
       { label: 'Sửa chữ…', action: edit },
-      { label: 'Đổi sang câu mẫu khác', sub: pairItems((t, s, custom, x) => (custom ? edit() : commit(() => { ops.setText(t, s); if (x) ops.setFmt({ look: x.look, top: x.top, by: x.by, font: x.font, icon: x.icon, combo: x.combo }); }))) },
+      isMobile() ? { label: 'Đổi sang mẫu khác', action: () => { mobSheet(null); TY_SWAP = { sp, key: state.tsel || key }; mobSheet('typo'); } } : { label: 'Đổi sang câu mẫu khác', sub: pairItems((t, s, custom, x) => (custom ? edit() : commit(() => { ops.setText(t, s); if (x) ops.setFmt({ look: x.look, top: x.top, by: x.by, font: x.font, icon: x.icon, combo: x.combo }); }))) },
       ops.cycleStyle ? { label: 'Đổi kiểu chữ', action: () => commit(ops.cycleStyle) } : null,
       { label: 'Kiểu chữ nghệ thuật', sub: Typo.LOOKS.map((L) => ({ label: (((tel.fmt && tel.fmt.look) || 'classic') === L.k ? '✓ ' : '') + L.name, action: () => commit(() => ops.setFmt({ look: L.k })) })) },
       { label: 'Phông chữ', sub: Typo.FONT_CHOICES.map((F) => ({ label: (((tel.fmt && tel.fmt.font) || '') === F.k ? '✓ ' : '') + F.name, action: () => commit(() => ops.setFmt({ font: F.k || undefined })) })) },
@@ -28525,49 +28564,62 @@ function typoPreview(t, dark) {
   return svg;
 }
 // Thư viện mẫu chữ (tab "Mẫu chữ" bên trái)
-let TY_FILTER = 'combo';
+let TY_FILTER = 'all', TY_SWAP = null, TY_IO = null; // TY_SWAP: chữ đang chờ đổi sang mẫu khác (mở từ trình đơn giữ tay)
 function insertFromLib(x) {
   const p = state.project, sp = p.spreads[state.sel];
   if (!sp) return toast('Hãy thêm trang trước khi chèn chữ');
-  const W = p.page.w, H = p.page.h;
-  insertText(state.sel, p.single ? W : W * 1.5, H * 0.3, x.title, x.sub || '', false, x);
+  const W = p.page.w, H = p.page.h, sw = TY_SWAP; TY_SWAP = null;
+  if (sw && sw.sp === sp && findTypoEl(sp, sw.key)) {
+    const ops = typoOps(sp, sw.key), b0 = findTypoEl(sp, sw.key).bbox, c0 = { x: b0.x + b0.w / 2, y: b0.y + b0.h / 2 };
+    commit(() => {
+      if (!x.lookOnly) ops.setText(x.title, x.sub || '');
+      ops.setFmt(x.lookOnly ? { look: x.look } : { look: x.look, top: x.top, by: x.by, font: x.font, icon: x.icon, combo: x.combo, v: x.v || 0, genre: x.genre });
+      // giữ nguyên tâm khối chữ, không tràn khỏi trang
+      const t = ops.get();
+      if (t) { delete t.wrapW; const m = Typo.layoutManual(p, sp, pById, t); if (m) { t.x = clamp(c0.x - m.bbox.w / 2, 2, Math.max(2, 2 * W - m.bbox.w - 2)); t.y = clamp(c0.y - m.bbox.h / 2, 2, Math.max(2, H - m.bbox.h - 2)); } }
+      state.tsel = null;
+    });
+  } else {
+    insertText(state.sel, p.single ? W : W * 1.5, H * 0.3, x.title, x.sub || '', false, x);
+    if (isMobile()) { state.tsel = null; $$('#spreadHost .tb').forEach((g) => g.classList.remove('sel')); }
+  }
   if (isMobile()) mobSheet(null);
 }
 function renderTypoLib() {
   if (!Typo.ready()) return;
   const G = Typo.genreById(state.project.typo.genre);
   const chips = $('#tyChips'); chips.innerHTML = '';
-  [['combo', 'Thiết kế chữ'], ['icon', 'Có biểu tượng'], ['pairs', 'Câu mẫu'], ['looks', 'Kiểu chữ']].forEach(([k, n]) => {
+  // danh mục = thể loại album; thể loại đang làm lên đầu
+  const cats = [G].concat(Typo.GENRES.filter((g) => g.id !== G.id));
+  if (TY_FILTER !== 'all' && TY_FILTER !== 'looks' && !cats.some((g) => g.id === TY_FILTER)) TY_FILTER = 'all';
+  [['all', 'Tất cả']].concat(cats.map((g) => [g.id, g.name.split(' · ')[0]]), [['looks', 'Kiểu chữ']]).forEach(([k, n]) => {
     const c = el('button', 'chip' + (TY_FILTER === k ? ' on' : '')); c.textContent = n;
-    c.onclick = () => { TY_FILTER = k; renderTypoLib(); }; chips.appendChild(c);
+    c.onclick = () => { const x = chips.scrollLeft; TY_FILTER = k; renderTypoLib(); chips.scrollLeft = x; }; chips.appendChild(c);
   });
-  const list = $('#tyList'); list.innerHTML = '';
+  const list = $('#tyList'); list.innerHTML = ''; list.scrollTop = 0;
+  if (TY_IO) TY_IO.disconnect();
+  TY_IO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; TY_IO.unobserve(e.target); e.target.firstChild.innerHTML = typoPreview(e.target._x); }), { root: list, rootMargin: '300px 0px' });
+  const all = TY_FILTER === 'all';
   const card = (x, label, wide) => {
     const c = el('div', 'tyCard' + (wide ? ' wide' : '')); c.title = label;
-    c.innerHTML = `<div class="tyPv">${typoPreview(x)}</div>`;
+    c.innerHTML = '<div class="tyPv"></div>'; c._x = x; TY_IO.observe(c); // hình xem trước chỉ vẽ khi cuộn tới → mở nhanh dù có hàng trăm mẫu
     c.onclick = () => insertFromLib(x);
     return c;
   };
   const head = (t) => { const h = el('div', 'tyHead'); h.textContent = t; list.appendChild(h); };
-  if (TY_FILTER === 'combo') {
-    // nhóm của chủ đề album đang làm lên đầu
-    const gid = G.id === 'journalism' || G.id === 'fashion' ? 'prewedding' : G.id === 'newborn' ? 'family' : G.id;
-    const groups = Typo.COMBO_GROUPS.slice().sort((a, b) => (b[0] === gid) - (a[0] === gid));
-    groups.forEach(([g, gn]) => {
-      const L = Typo.COMBOS.filter((c) => c.g === g); if (!L.length) return;
-      head(gn);
-      L.forEach((c) => list.appendChild(card({ title: c.title || '', sub: c.sub || '', top: c.top || '', by: c.by || '', look: 'combo', combo: c.id }, c.name)));
-    });
-  } else if (TY_FILTER === 'icon') {
-    const own = DECOR.find((d) => d[0] === G.id), rest = DECOR.filter((d) => d !== own);
-    (own ? [own] : []).concat(rest).forEach(([, name, L]) => { head(name); L.forEach(([n, x]) => list.appendChild(card(x, n))); });
-  } else if (TY_FILTER === 'pairs') {
-    head('Câu mẫu · ' + G.name);
-    G.pairs.forEach(([t, s2], i) => list.appendChild(card({ title: t, sub: s2, v: i % G.style.titles.length }, t)));
-  } else {
+  // mỗi danh mục gom đủ: thiết kế chữ → mẫu có biểu tượng → câu mẫu
+  cats.filter((g) => all || g.id === TY_FILTER).forEach((g) => {
+    const cards = [];
+    Typo.COMBOS.filter((c) => c.g === g.id).forEach((c) => cards.push([{ title: c.title || '', sub: c.sub || '', top: c.top || '', by: c.by || '', look: 'combo', combo: c.id }, c.name]));
+    DECOR.filter((d) => d[0] === g.id).forEach(([, , L]) => L.forEach(([n, x]) => cards.push([x, n])));
+    g.pairs.forEach(([t, s2], i) => cards.push([{ title: t, sub: s2, v: i % g.style.titles.length }, t]));
+    head(`${g.name} (${cards.length})`);
+    cards.forEach(([x, n]) => list.appendChild(card(g === G ? x : { ...x, genre: g.id }, n)));
+  });
+  if (all || TY_FILTER === 'looks') {
     const [t, s2] = G.pairs[0];
     head('Kiểu trình bày cho “' + t + '”');
-    Typo.LOOKS.forEach((L) => list.appendChild(card({ title: t, sub: s2, look: L.k }, L.name)));
+    Typo.LOOKS.forEach((L) => list.appendChild(card({ title: t, sub: s2, look: L.k, lookOnly: true }, L.name)));
   }
 }
 // Bảng sửa chữ trôi nổi: kéo thanh tiêu đề để dời, nhớ vị trí; nút thu gọn
@@ -28624,7 +28676,7 @@ function openTypoEdit(sp, key, rect) {
     let left, top;
     if (rect.right + 16 + bw < innerWidth - 8) { left = rect.right + 16; top = clamp(rect.top, 8, innerHeight - bh - 8); }
     else if (rect.left - 16 - bw > 8) { left = rect.left - 16 - bw; top = clamp(rect.top, 8, innerHeight - bh - 8); }
-    else { left = Math.max(8, Math.min(innerWidth - bw - 8, rect.left)); top = rect.bottom + 10 + bh < innerHeight - 8 ? rect.bottom + 10 : Math.max(8, rect.top - bh - 10); }
+    else { left = Math.max(8, Math.min(innerWidth - bw - 8, rect.left)); top = rect.bottom + 10 + bh < innerHeight - 8 ? rect.bottom + 10 : Math.max(8 + safeTop(), rect.top - bh - 10); }
     box.style.left = left + 'px'; box.style.top = top + 'px';
   }
   $('#teTitle').focus(); $('#teTitle').select();
@@ -28706,7 +28758,7 @@ function insertText(idx, cx, cy, title, sub, custom, extra) {
   const W = p.page.w, H = p.page.h;
   const id = 't' + Math.random().toString(36).slice(2, 9);
   const t = { id, title: custom ? 'Tiêu đề' : title, sub: custom ? 'Phụ đề' : sub, x: 0, y: 0, scale: 1, v: 0 };
-  if (extra) { ['look', 'top', 'by', 'font', 'big', 'align', 'icon', 'v', 'combo'].forEach((k) => { if (extra[k] != null && extra[k] !== '') t[k] = extra[k]; }); }
+  if (extra) { ['look', 'top', 'by', 'font', 'big', 'align', 'icon', 'v', 'combo', 'genre'].forEach((k) => { if (extra[k] != null && extra[k] !== '') t[k] = extra[k]; }); }
   commit(() => {
     if (!p.typo.on) p.typo = { ...p.typo, on: true };
     const m = Typo.layoutManual(p, sp, pById, t);
@@ -28727,12 +28779,15 @@ function buildMenu(items) {
     if (it === '-') { m.appendChild(el('div', 'sep')); return; }
     const row = el('div', 'it' + (it.disabled ? ' dis' : '') + (it.sub ? ' has' : ''));
     const lab = el('span', 'lb'); lab.textContent = it.label;
-    if (it.hint) { const h = el('small'); h.textContent = it.hint; lab.appendChild(h); }
+    if (it.hint && !(isMobile() && /^(Ctrl|Shift)\+|^([A-Z]|Delete)$/.test(it.hint))) { const h = el('small'); h.textContent = it.hint; lab.appendChild(h); }
     row.appendChild(lab);
     if (it.sub) {
       const arrow = el('span', 'ar'); arrow.textContent = '›'; row.appendChild(arrow);
       const sm = buildMenu(it.sub); sm.classList.add('subm'); row.appendChild(sm);
+      // điện thoại: bấm để vào danh sách con ngay trong bảng, có nút quay lại
+      row.addEventListener('click', (e) => { if (!isMobile() || !state.menu) return; e.stopPropagation(); drillMenu(it.label, it.sub); });
       row.addEventListener('mouseenter', () => {
+        if (isMobile()) return;
         const r = row.getBoundingClientRect();
         sm.style.display = 'block';
         const w = sm.offsetWidth, h = sm.offsetHeight;
@@ -28747,17 +28802,34 @@ function buildMenu(items) {
   });
   return m;
 }
+function drillMenu(label, sub) {
+  const prev = state.menu; if (!prev) return;
+  const m = buildMenu(sub); m.classList.add('root');
+  const back = el('div', 'it back'); back.textContent = '‹ ' + label;
+  back.addEventListener('click', (e) => { e.stopPropagation(); m.replaceWith(prev); state.menu = prev; });
+  m.prepend(back);
+  prev.replaceWith(m); state.menu = m;
+  const r0 = parseFloat(prev.style.left) || 8, t0 = parseFloat(prev.style.top) || 8, top = 8 + safeTop();
+  m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r0)) + 'px';
+  m.style.top = Math.max(top, Math.min(innerHeight - m.offsetHeight - 8, t0)) + 'px';
+}
+const safeTop = () => (isMobile() ? parseFloat(getComputedStyle($('#top')).paddingTop) || 0 : 0); // tai thỏ / thanh trạng thái
 function showMenu(x, y, items) {
   closeMenu();
+  menuArmed = false;
   const m = buildMenu(items); m.classList.add('root');
   document.body.appendChild(m);
   const w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
-  m.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px';
+  m.style.top = Math.max(8 + safeTop(), Math.min(innerHeight - h - 8, y)) + 'px';
   state.menu = m;
 }
 function closeMenu() { if (state.menu) { state.menu.remove(); state.menu = null; } }
 window.addEventListener('pointerdown', (e) => { if (state.menu && !state.menu.contains(e.target)) closeMenu(); }, true);
+// Menu mở ra ngay dưới ngón tay: nhấc tay sau khi nhấn giữ không được tính là bấm vào mục; phải có cú chạm mới bên trong menu
+let menuArmed = false;
+window.addEventListener('pointerdown', () => { menuArmed = !!state.menu; }, true);
+window.addEventListener('click', (e) => { if (state.menu && !menuArmed && state.menu.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
 window.addEventListener('blur', closeMenu);
 
 /* ---------- Khung ảnh tuỳ chỉnh: kéo di chuyển, đổi cỡ, thêm, xoá ---------- */
@@ -30123,6 +30195,33 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 
 /* ---------- Xuất file ---------- */
 let exDir = null;
+/* iPhone / iPad: hiện ảnh vừa xuất + nút “Lưu vào Ảnh”. Bấm nút → bảng chia sẻ iOS → “Lưu hình ảnh”; hoặc nhấn giữ từng ảnh → “Lưu vào Ảnh” */
+function showSaveOut(box, files) {
+  (box._urls || []).forEach((u) => URL.revokeObjectURL(u)); box._urls = []; box.innerHTML = '';
+  box.hidden = !(files && files.length); if (box.hidden) return;
+  const pic = files.every((f) => /^(image\/jpeg|video\/mp4)$/.test(f.type)), N = 20;
+  for (let k = 0; k < files.length; k += N) {
+    const part = files.slice(k, k + N), b = el('button', 'gold wide');
+    b.textContent = (pic ? 'Lưu vào Ảnh' : 'Lưu file') + (files.length > N ? ` (${k + 1}–${k + part.length})` : '');
+    b.onclick = async () => {
+      try {
+        if (!navigator.canShare || !navigator.canShare({ files: part })) throw new Error('share');
+        await navigator.share({ files: part });
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        if (pic && part[0].type === 'image/jpeg') toast('Nhấn giữ từng ảnh bên dưới rồi chọn “Lưu vào Ảnh”');
+        else part.forEach((f) => { const u = URL.createObjectURL(f), a = el('a'); box._urls.push(u); a.href = u; a.download = f.name; a.click(); });
+      }
+    };
+    box.appendChild(b);
+  }
+  if (files[0].type === 'image/jpeg') {
+    const g = el('div', 'saveGrid');
+    files.forEach((f) => { const i = new Image(), u = URL.createObjectURL(f); box._urls.push(u); i.src = u; i.alt = f.name; i.decoding = 'async'; i.loading = 'lazy'; g.appendChild(i); });
+    box.appendChild(g);
+  }
+  setTimeout(() => box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+}
 function exInfoUpdate() {
   const p = state.project, b = $('#exBleed').checked ? p.bleedMm : 0, pb = Shared.mmToPx(b);
   $('#exInfo').textContent = `${p.spreads.length} trang đôi · mỗi trang đôi ${Shared.mmToPx(2 * p.page.w) + 2 * pb} × ${Shared.mmToPx(p.page.h) + 2 * pb} px @300 DPI, render từ file ảnh gốc`;
@@ -30130,7 +30229,8 @@ function exInfoUpdate() {
 async function openExport() {
   if (!(LIC && LIC.ok)) { LIC = await api.licenseStatus(); if (!LIC.ok && !(await requireLicense())) return; }
   if (!state.project.spreads.length) return toast('Chưa có trang đôi để xuất');
-  $('#exName').value = state.project.name; $('#exBar').style.width = '0'; $('#exMsg').textContent = ''; exInfoUpdate();
+  $('#exName').value = state.project.name; $('#exBar').style.width = '0'; $('#exMsg').textContent = ''; exInfoUpdate(); showSaveOut($('#exOut'), null);
+  $('#exDirRow').hidden = !!api.ios || isMobile(); // điện thoại: không phải chọn thư mục
   $('#exportDlg').hidden = false;
 }
 $('#exBleed').onchange = exInfoUpdate;
@@ -30143,8 +30243,8 @@ $('#exFmt').onchange = () => {
 $('#exDir').onclick = async () => { const d = await api.pickOutDir(); if (d) { exDir = d; $('#exDirLbl').textContent = d; } };
 $('#exCancel').onclick = () => { api.cancelExport(); $('#exportDlg').hidden = true; };
 $('#exStart').onclick = async () => {
-  if (!exDir) return toast('Hãy chọn thư mục lưu file');
-  const btn = $('#exStart'); btn.disabled = true;
+  if (!exDir && !api.ios && !isMobile()) return toast('Hãy chọn thư mục lưu file');
+  const btn = $('#exStart'); btn.disabled = true; showSaveOut($('#exOut'), null);
   api.onExportProgress((pr) => { $('#exBar').style.width = Math.round((pr.done / pr.total) * 100) + '%'; $('#exMsg').textContent = pr.message; });
   await ensureUnderAll();
   const r = await api.runExport({
@@ -30153,7 +30253,7 @@ $('#exStart').onclick = async () => {
     overlays: state.project.spreads.map((sp, i) => overlaysOf(i, true)),
   });
   btn.disabled = false;
-  if (r.ok) { $('#exMsg').textContent = `Hoàn tất: ${r.files.length} file`; $('#exBar').style.width = '100%'; if (r.files[0]) api.showInFolder(r.files[0]); }
+  if (r.ok) { $('#exMsg').textContent = `Hoàn tất: ${r.files.length} file`; $('#exBar').style.width = '100%'; if (r.out && r.out.length) showSaveOut($('#exOut'), r.out); else if (r.files[0]) api.showInFolder(r.files[0]); }
   else $('#exMsg').textContent = r.cancelled ? 'Đã hủy' : 'Lỗi: ' + r.error;
 };
 
@@ -30224,10 +30324,12 @@ function setMobClass() {
   document.documentElement.classList.toggle('mob', on);
   return on;
 }
+document.documentElement.classList.toggle('pwa', navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
 setMobClass();
 const isMobile = () => document.documentElement.classList.contains('mob');
 function mobSheet(tab) {
   const L = $('#left');
+  if (!tab || tab !== 'typo') TY_SWAP = null;
   if (!tab || (L.classList.contains('mopen') && L.dataset.mtab === tab)) { L.classList.remove('mopen'); L.dataset.mtab = ''; }
   else { L.classList.add('mopen'); L.dataset.mtab = tab; const b = $(`#left .tabs [data-tab="${tab}"]`); if (b) b.click(); }
   $$('#mobNav [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === (L.dataset.mtab || 'page')));
@@ -30279,7 +30381,7 @@ function bindMobile() {
   let lp = null, native = false;
   document.addEventListener('contextmenu', () => { native = true; }, true);
   document.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'touch') return;
+    if (e.pointerType !== 'touch' || (e.target.closest && e.target.closest('.saveOut'))) return; // ảnh vừa xuất: để iPhone hiện menu lưu ảnh của máy
     native = false; clearTimeout(lp && lp.t);
     const sx = e.clientX, sy = e.clientY, target = e.target;
     lp = { sx, sy, t: setTimeout(() => {
@@ -30396,6 +30498,7 @@ function bindVideo() {
     const out = await api.saveVideoPath(state.project.name || 'album'); if (!out) return;
     const b = await api.videoBegin({ out, w: o.w, h: o.h, fps: o.fps, music: VID.music, duration: P.total });
     if (!b.ok) { $('#vMsg').textContent = 'Lỗi: ' + b.error; return; }
+    showSaveOut($('#vOut'), null);
     vidPreviewStop(); VID.busy = true; VID.cancel = false; $('#vStart').disabled = true; $('#vClose').textContent = 'Hủy';
     const photos = {}; state.project.photos.forEach((p) => (photos[p.id] = p));
     await ensureUnderAll();
@@ -30417,7 +30520,8 @@ function bindVideo() {
       const e2 = await api.videoEnd();
       $('#vBar').style.width = '100%';
       $('#vMsg').textContent = e2.ok ? `Hoàn tất: ${e2.file.split(/[\\/]/).pop()} · ${mmss(P.total)}` + (e2.mb ? ` · ${e2.mb.toFixed(1)} MB` : '') + (e2.noAudio ? ' · trình duyệt này không ghép được nhạc, video không có tiếng' : '') : 'Lỗi ghép video: ' + e2.error;
-      if (e2.ok && e2.url) { const a = el('a'); a.href = e2.url; a.download = e2.file; a.textContent = ' · Tải lại video'; a.style.color = 'var(--gold)'; $('#vMsg').appendChild(a); }
+      if (e2.ok && e2.out) showSaveOut($('#vOut'), e2.out);
+      else if (e2.ok && e2.url) { const a = el('a'); a.href = e2.url; a.download = e2.file; a.textContent = ' · Tải lại video'; a.style.color = 'var(--gold)'; $('#vMsg').appendChild(a); }
     }
     VID.busy = false; $('#vStart').disabled = false; $('#vClose').textContent = 'Đóng';
   };
