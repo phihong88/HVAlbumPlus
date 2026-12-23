@@ -595,6 +595,24 @@ html.mob #left:not(.big) .tplgrid .tpl svg{height:min(15dvh,130px);width:auto;ma
 html.mob #left:not(.big) .tplgrid .tpl span{display:none}
 html.mob #left:not(.big) #tyList>*{max-height:15dvh;overflow:hidden}
 html.mob #tyList{overflow:visible;flex:none}
+/* điện thoại: tab Mẫu chữ — hàng nhóm không bị ép bẹp */
+html.mob #tyChips{flex:none;min-height:46px;align-items:center}
+html.mob #tyChips button,html.mob #tplChips button{height:32px;line-height:30px;padding:0 13px;flex:none}
+/* điện thoại: bảng Khung trang trình bày giống bảng Khuôn mẫu */
+html.mob #pfPop{left:0!important;right:0!important;width:auto;top:auto!important;bottom:calc(56px + env(safe-area-inset-bottom));height:46dvh;max-height:none;border-radius:14px 14px 0 0;border:0;border-top:1px solid var(--ln);padding:10px;gap:8px;z-index:75;transition:height .22s ease}
+html.mob #pfPop.big{height:calc(100dvh - 56px - 52px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+html.mob #pfPop .popHead{justify-content:center;position:sticky;min-height:44px;border-bottom:1px solid var(--ln);cursor:pointer}
+html.mob #pfPop .popHead b{font-size:15px;margin-top:6px}
+html.mob #pfPop .popHead .grip{position:absolute;top:6px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:3px;background:#6c6d72}
+html.mob #pfPop .popHead .closeX{position:absolute;right:8px;top:4px}
+html.mob #pfPop .pfTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none;padding:2px 0 4px}
+html.mob #pfPop .pfTabs::-webkit-scrollbar{display:none}
+html.mob #pfPop .pfTabs .chip{flex:none;white-space:nowrap;height:32px;line-height:30px;padding:0 13px;font-size:13px}
+html.mob #pfPop .pfGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html.mob #pfPop:not(.big) .pfCard span{display:none}
+#pfPop .popHead .grip{display:none}
+html.mob #pfPop .popHead .grip{display:block}
+html.mob #pfPop .pfTabs{position:relative}
 
 </style>
 </head>
@@ -28326,15 +28344,18 @@ function openFramePicker(btn) {
   const pv = (pf) => `<svg viewBox="0 0 ${2 * W} ${H}"><rect width="${2 * W}" height="${H}" fill="#e9e4da"/>${p.single ? '' : `<rect x="${W - 0.5}" width="1" height="${H}" fill="#cfc8bb"/>`}<rect x="${W * 0.35}" y="${H * 0.25}" width="${W * 1.3}" height="${H * 0.5}" fill="#cfc6b6"/>${pageFrameSvg(sp, pf)}</svg>`;
   const draw = () => {
     const k = (sp.pframe && sp.pframe.k) || 'none';
+    const oldTabs = pop.querySelector('.pfTabs'), tabX = oldTabs ? oldTabs.scrollLeft : 0, popY = pop.scrollTop;
     pop.innerHTML = '';
-    const head = el('div', 'popHead'); head.innerHTML = '<b>Khung trang</b>';
+    const head = el('div', 'popHead'); head.innerHTML = '<span class="grip"></span><b>Khung trang</b>';
+    head.addEventListener('click', (e) => { if (!e.target.closest('.closeX') && isMobile()) pop.classList.toggle('big'); });
     const x = el('button', 'closeX'); x.title = 'Đóng'; x.textContent = '✕'; x.onclick = () => pop.remove(); head.appendChild(x); pop.appendChild(head);
     const tabs = el('div', 'pfTabs');
     const none = el('button', 'chip' + (k === 'none' ? ' on' : '')); none.textContent = 'Không khung';
     none.onclick = () => { commit(() => { delete sp.pframe; }); draw(); };
     tabs.appendChild(none);
-    PF_GROUPS.forEach(([gn], gi) => { const b = el('button', 'chip' + (gi === PF_TAB ? ' on' : '')); b.textContent = gn; b.onclick = () => { PF_TAB = gi; draw(); }; tabs.appendChild(b); });
+    PF_GROUPS.forEach(([gn], gi) => { const b = el('button', 'chip grp' + (gi === PF_TAB ? ' on' : '')); b.textContent = gn; b.onclick = () => { PF_TAB = gi; draw(); }; tabs.appendChild(b); });
     pop.appendChild(tabs);
+    requestAnimationFrame(() => { tabs.scrollLeft = tabX; pop.scrollTop = popY; const on = tabs.querySelector('.chip.grp.on'); if (on && isMobile() && (on.offsetLeft < tabs.scrollLeft || on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) tabs.scrollLeft = Math.max(0, on.offsetLeft - 12); });
     const grid = el('div', 'pfGrid');
     PF_GROUPS[PF_TAB][1].forEach(([fk, n]) => {
       const c = el('button', 'pfCard' + (k === fk ? ' on' : '')); c.title = n;
@@ -28356,7 +28377,7 @@ function openFramePicker(btn) {
       pop.appendChild(row);
       if (PF_TEXT[k]) {
         const tr = el('div', 'pfText');
-        tr.innerHTML = `<label>Chú thích <input id="pfCap" placeholder="Ngày chụp"></label><label>Chữ ký <input id="pfSign" placeholder="VD: Hồng Vũ"></label>`;
+        tr.innerHTML = `<label>Chú thích <input id="pfCap" placeholder="Ngày chụp"></label><label>Chữ ký <input id="pfSign" placeholder="VD: Tên studio"></label>`;
         pop.appendChild(tr);
         const ic = $('#pfCap', tr), is = $('#pfSign', tr);
         ic.value = sp.pframe.cap != null ? sp.pframe.cap : (k === 'print' || k === 'gallery') ? '' : pfDate(sp); ic.placeholder = (k === 'print' || k === 'gallery') ? 'Không bắt buộc (VD: 12.06.2026)' : 'Ngày chụp'; is.value = sp.pframe.sign || '';
