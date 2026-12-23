@@ -664,13 +664,20 @@ html,body{touch-action:manipulation}
 /* bảng Trang: nút ✕ nằm trong dòng tiêu đề, không chui dưới nút Vừa khung */
 html.mob #bar #info{min-height:32px;display:flex;align-items:center;padding-right:46px}
 html.mob #bar{padding-top:4px}
-/* điện thoại: menu giữ ngón (chuột phải) — menu con mở ngay bên dưới khi chạm dòng có mũi tên › */
-html.mob .ctx.root{max-height:calc(100dvh - 24px);overflow-y:auto}
-html.mob .ctx .it{padding:10px 12px}
-html.mob .ctx .it.has{flex-wrap:wrap}
-html.mob .ctx .it.has .ar{transition:transform .15s}
-html.mob .ctx .it.has.open .ar{transform:rotate(90deg)}
-html.mob .ctx.subm{position:static;flex-basis:100%;width:100%;min-width:0;max-width:none;margin:6px 0 0;padding:4px;background:#2f2f34;border:1px solid #3d3d43;box-shadow:none;max-height:none}
+/* điện thoại: menu giữ ngón = bảng trượt dưới gọn gàng, mục › mở trang con */
+html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56px + env(safe-area-inset-bottom));width:auto;min-width:0;max-width:none;max-height:62dvh;display:flex;flex-direction:column;padding:0;border-radius:14px 14px 0 0;border:0;border-top:1px solid var(--ln);background:var(--p1);box-shadow:0 -12px 34px rgba(0,0,0,.5);z-index:130;animation:pgUp .2s ease}
+.msHead{display:flex;align-items:center;gap:8px;height:48px;flex:none;padding:0 10px;border-bottom:1px solid var(--ln)}
+.msHead .msTitle{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msHead .msBack{width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--tx)}
+.msHead .closeX{position:static;flex:none}
+.msBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 10px}
+.msBody .ctx{position:static;display:block;min-width:0;max-width:none;width:auto;background:transparent;border:0;box-shadow:none;padding:0;max-height:none}
+.msBody .ctx.subm{display:none}
+.msBody .ctx.lvl{display:block}
+.msBody .ctx .it{padding:12px 12px;font-size:15px;border-radius:8px;min-height:44px}
+.msBody .ctx .it .ar{font-size:20px}
+.msBody .ctx .it small{font-size:12px}
+.msBody .ctx .sep{margin:6px 4px}
 
 </style>
 </head>
@@ -29014,9 +29021,7 @@ function buildMenu(items) {
       row.addEventListener('click', (e) => {
         if (!isMobile() || sm.contains(e.target)) return;
         e.stopPropagation();
-        const open = sm.style.display === 'block';
-        $$('.ctx.subm', m).forEach((x) => { if (x !== sm && !x.contains(sm)) x.style.display = 'none'; });
-        sm.style.display = open ? 'none' : 'block'; row.classList.toggle('open', !open);
+        const sh = row.closest('.msheet'); if (sh && sh._push) sh._push(it.label, sm);
       });
       row.addEventListener('mouseenter', () => {
         if (isMobile()) return;
@@ -29034,8 +29039,22 @@ function buildMenu(items) {
   });
   return m;
 }
+// Điện thoại: menu giữ ngón hiện thành bảng trượt dưới, mục có mũi tên › mở trang con (có nút ‹ quay lại)
+function showMobileMenu(items) {
+  const sh = el('div', 'ctx root msheet'), head = el('div', 'msHead'), back = el('button', 'msBack'), title = el('b', 'msTitle'), x = el('button', 'closeX'), body = el('div', 'msBody');
+  back.textContent = '‹'; back.title = 'Quay lại'; x.textContent = '✕'; x.title = 'Đóng';
+  head.append(back, title, x); sh.append(head, body);
+  const first = buildMenu(items); first.classList.add('lvl'); body.appendChild(first);
+  const stack = [{ t: 'Tuỳ chọn', n: first }];
+  const upd = () => { title.textContent = stack[stack.length - 1].t; back.style.visibility = stack.length > 1 ? 'visible' : 'hidden'; body.scrollTop = 0; };
+  sh._push = (t, sm) => { stack[stack.length - 1].n.style.display = 'none'; sm.classList.add('lvl'); body.appendChild(sm); sm.style.display = 'block'; stack.push({ t, n: sm }); upd(); };
+  back.onclick = (e) => { e.stopPropagation(); if (stack.length < 2) return; const cur = stack.pop(); cur.n.style.display = 'none'; stack[stack.length - 1].n.style.display = ''; upd(); };
+  x.onclick = (e) => { e.stopPropagation(); closeMenu(); };
+  upd(); document.body.appendChild(sh); state.menu = sh;
+}
 function showMenu(x, y, items) {
   closeMenu();
+  if (isMobile()) return showMobileMenu(items);
   const m = buildMenu(items); m.classList.add('root');
   document.body.appendChild(m);
   const w = m.offsetWidth, h = m.offsetHeight;
