@@ -28645,7 +28645,9 @@ function renderTypoLib() {
   if (all || TY_FILTER === 'combo') {
     // nhóm của chủ đề album đang làm lên đầu
     const gid = G.id === 'journalism' || G.id === 'fashion' ? 'prewedding' : G.id === 'newborn' ? 'family' : G.id;
-    const groups = Typo.COMBO_GROUPS.slice().sort((a, b) => (b[0] === gid) - (a[0] === gid));
+    // chỉ hiện mẫu chữ của chủ đề album đang chọn (không có thì mới hiện tất cả)
+    const own = Typo.COMBO_GROUPS.filter((x) => x[0] === gid && Typo.COMBOS.some((c) => c.g === gid));
+    const groups = own.length ? own : Typo.COMBO_GROUPS;
     groups.forEach(([g, gn]) => {
       const L = Typo.COMBOS.filter((c) => c.g === g); if (!L.length) return;
       head(gn);
@@ -28653,8 +28655,8 @@ function renderTypoLib() {
     });
   }
   if (all || TY_FILTER === 'icon') {
-    const own = DECOR.find((d) => d[0] === G.id), rest = DECOR.filter((d) => d !== own);
-    (own ? [own] : []).concat(rest).forEach(([, name, L]) => { head(name); L.forEach(([n, x]) => list.appendChild(card(x, n))); });
+    const own = DECOR.find((d) => d[0] === G.id);
+    (own ? [own] : DECOR).forEach(([, name, L]) => { head(name); L.forEach(([n, x]) => list.appendChild(card(x, n))); });
   }
   if (all || TY_FILTER === 'pairs') {
     head('Câu mẫu · ' + G.name);
@@ -30273,6 +30275,18 @@ function bindPinch() {
   }, true);
   function begin() {
     PINCH.active = true;
+    // chụm 2 ngón trên chữ (hoặc khi đang chọn chữ): phóng to / thu nhỏ CHỮ, không zoom ảnh
+    const tg = firstTarget && firstTarget.closest && firstTarget.closest('.tb');
+    const tkey = tg ? tg.dataset.k : state.tsel;
+    if (tkey != null && curSpread()) {
+      const el = $(`#spreadHost .tb[data-k="${tkey}"]`);
+      if (el) {
+        if (state.tsel !== tkey) selectTypo(tkey);
+        const hit = $('.hit', el), bb = hit ? hit.getBBox() : el.getBBox(), ops = typoOps(curSpread(), tkey);
+        g = { mode: 'typo', el, ops, s0: ops.getScale(), cx: bb.x + bb.width / 2, cy: bb.y + bb.height / 2, d0: dist(), m: mid(), f: 1 };
+        return;
+      }
+    }
     const sEl = firstTarget && firstTarget.closest && firstTarget.closest('.slot');
     const sp = curSpread(), i = sEl ? +sEl.dataset.i : -1, d = i >= 0 ? sp.slots[i] : null, ph = d && pById[d.photoId];
     if (ph && i === prevSel && !isBlock(sp, i) && state.fedit == null) {
@@ -30283,6 +30297,11 @@ function bindPinch() {
   function step() {
     raf = 0; if (!g || pts.size < 2) return;
     const m = mid(), f = dist() / g.d0;
+    if (g.mode === 'typo') {
+      g.f = Math.max(0.3 / g.s0, Math.min(4 / g.s0, f));
+      g.el.setAttribute('transform', `translate(${g.cx} ${g.cy}) scale(${g.f}) translate(${-g.cx} ${-g.cy})`);
+      return;
+    }
     if (g.mode === 'photo') {
       const sEl = $(`#spreadHost .slot[data-i="${g.i}"]`), img = sEl && $('img', sEl); if (!img) return;
       const d = g.d, ph = g.ph, w = sEl.offsetWidth, h = sEl.offsetHeight;
@@ -30305,6 +30324,7 @@ function bindPinch() {
     if (!pts.delete(e.pointerId)) return;
     if (pts.size < 2 && g) {
       if (g.mode === 'photo') { renderStrip(); updateInfo(); }
+      if (g.mode === 'typo') { const gg = g; if (Math.abs(gg.f - 1) > 0.01) commit(() => gg.ops.setScale(gg.s0 * gg.f)); else gg.el.removeAttribute('transform'); }
       g = null;
     }
     if (!pts.size) setTimeout(() => { if (!pts.size) PINCH.active = false; }, 60);
