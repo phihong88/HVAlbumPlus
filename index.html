@@ -377,7 +377,7 @@ html.mob .rhi{width:24px;height:24px}
 #typoEdit .teUnder select{flex:1;min-width:0}
 .teUnder.off select,.teUnder.off .teRng{opacity:.4;pointer-events:none}
 .teUnder button{font-size:11.5px;padding:4px 8px}
-html.mob .typo .tb .rw{opacity:1}
+html.mob .typo .tb.sel .rw{opacity:1}
 html.mob #typoEdit{width:calc(100vw - 16px)}
 #typoEdit .teRow2 select{grid-column:1 / -1;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:5px 6px;color:inherit;font-size:12px}
 #typoEdit .teRow2 select[hidden]{display:none}
@@ -616,6 +616,17 @@ html.mob #pfPop .pfTabs{position:relative}
 #tyList .tyPv:empty{min-height:70px;background:rgba(255,255,255,.04);border-radius:4px}
 #pfPop .pfTabs .chip{letter-spacing:0;text-transform:none;border:1px solid var(--ln);border-radius:16px;background:#26262a;color:var(--tx);margin:0}
 #pfPop .pfTabs .chip.on{background:#d6d7da;color:#111;border-color:#d6d7da}
+/* điện thoại · Mẫu chữ: trình bày đồng bộ với Khuôn mẫu */
+html.mob .tyHead{font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#a8a9ad;display:flex;align-items:center;gap:8px;margin:10px 2px 2px}
+html.mob .tyHead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(186,186,189,.35),transparent)}
+html.mob .tyCard,html.mob .tyCard.wide{grid-column:auto;min-height:0;border-radius:6px}
+html.mob .tyPv{height:72px;padding:6px}
+html.mob #left.big .tyPv{height:96px}
+html.mob #pfPop .popHead{touch-action:none;cursor:ns-resize}
+/* chữ trên trang: tay cầm (2 thanh trắng kéo giãn dòng, góc đổi cỡ, viền) CHỈ hiện khi chạm chọn chữ — không hiện sẵn trên điện thoại/máy tính bảng */
+html.mob .typo .tb:not(.sel) .rw,html.mob .typo .tb:not(.sel) .rz{opacity:0!important;pointer-events:none}
+html.mob .typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}
+@media (hover:none){.typo .tb:not(.sel) .rw,.typo .tb:not(.sel) .rz{opacity:0!important;pointer-events:none}.typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}}
 
 </style>
 </head>
@@ -28350,7 +28361,7 @@ function openFramePicker(btn) {
     const oldTabs = pop.querySelector('.pfTabs'), tabX = oldTabs ? oldTabs.scrollLeft : 0, popY = pop.scrollTop;
     pop.innerHTML = '';
     const head = el('div', 'popHead'); head.innerHTML = '<span class="grip"></span><b>Khung trang</b>';
-    head.addEventListener('click', (e) => { if (!e.target.closest('.closeX') && isMobile()) pop.classList.toggle('big'); });
+    if (isMobile()) sheetDrag(head, pop, () => pop.remove());
     const x = el('button', 'closeX'); x.title = 'Đóng'; x.textContent = '✕'; x.onclick = () => pop.remove(); head.appendChild(x); pop.appendChild(head);
     const tabs = el('div', 'pfTabs');
     if (PF_TAB >= PF_GROUPS.length) PF_TAB = -1;
@@ -30348,24 +30359,28 @@ function addCloseX() {
   const lp = $('#layoutPop');
   if (lp && !lp.querySelector('.closeX')) { const x = el('button', 'closeX'); x.title = 'Đóng'; x.textContent = '✕'; x.onclick = () => (lp.hidden = true); lp.prepend(x); const t = el('b', 'popTitle'); t.textContent = 'Lề & khe'; lp.prepend(t); }
 }
+/* Bảng trượt dưới (điện thoại): vuốt thanh đầu bảng lên = mở rộng, xuống = thu gọn / đóng; chạm = chuyển đổi */
+function sheetDrag(head, L, onClose) {
+  let sy = null, sh0 = 0, moved = false;
+  head.style.touchAction = 'none';
+  head.addEventListener('pointerdown', (e) => { if (e.target.closest('.closeX,#mobClose')) return; sy = e.clientY; sh0 = L.getBoundingClientRect().height; moved = false; try { head.setPointerCapture(e.pointerId); } catch (er) { /* bỏ qua */ } L.style.transition = 'none'; });
+  head.addEventListener('pointermove', (e) => { if (sy == null) return; const d = sy - e.clientY; if (Math.abs(d) > 6) moved = true; if (moved) L.style.height = Math.max(160, Math.min(innerHeight - 120, sh0 + d)) + 'px'; });
+  const up = (e) => {
+    if (sy == null) return; L.style.transition = '';
+    const d = sy - e.clientY; sy = null;
+    if (!moved) { L.classList.toggle('big'); L.style.height = ''; return; }
+    if (d < -80 && !L.classList.contains('big') && sh0 + d < 200) { L.style.height = ''; onClose(); return; }
+    L.classList.toggle('big', sh0 + d > innerHeight * 0.55); L.style.height = '';
+  };
+  head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+}
 function bindMobile() {
   addCloseX();
   $('#bSettings').onclick = openSettings;
   $('#setDone').onclick = closeSettings;
   $('#mAuto').onclick = () => $('#bAuto').click();
   // vuốt mép trên bảng (Ảnh / Khuôn mẫu / Mẫu chữ) lên để mở rộng, xuống để thu gọn; chạm để chuyển đổi
-  const L = $('#left'), head = $('#sheetHead');
-  let sy = null, sh0 = 0, moved = false;
-  head.addEventListener('pointerdown', (e) => { sy = e.clientY; sh0 = L.getBoundingClientRect().height; moved = false; head.setPointerCapture(e.pointerId); L.style.transition = 'none'; });
-  head.addEventListener('pointermove', (e) => { if (sy == null) return; const d = sy - e.clientY; if (Math.abs(d) > 6) moved = true; if (moved) L.style.height = Math.max(160, Math.min(innerHeight - 120, sh0 + d)) + 'px'; });
-  const up = (e) => {
-    if (sy == null) return; L.style.transition = '';
-    const d = sy - e.clientY; sy = null;
-    if (!moved) { L.classList.toggle('big'); L.style.height = ''; return; }
-    if (d < -80 && !L.classList.contains('big') && sh0 + d < 200) { L.style.height = ''; mobSheet(null); return; }
-    L.classList.toggle('big', sh0 + d > innerHeight * 0.55); L.style.height = '';
-  };
-  head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+  sheetDrag($('#sheetHead'), $('#left'), () => mobSheet(null));
   $('#mUndo').onclick = () => $('#bUndo').click(); $('#mRedo').onclick = () => $('#bRedo').click();
   $('#setHero').onclick = () => { closeSettings(); $('#bHero').click(); };
   $('#setDlg').addEventListener('click', (e) => { if (e.target.id === 'setDlg') closeSettings(); });
