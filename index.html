@@ -593,7 +593,6 @@ html.mob #fx{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px
 /* bảng thu gọn: thu nhỏ hình mẫu để thấy đủ 2 hàng; kéo mở rộng thì hiện cỡ đầy đủ */
 html.mob #left:not(.big) .tplgrid .tpl svg{height:min(15dvh,130px);width:auto;max-width:100%;margin:0 auto;display:block}
 html.mob #left:not(.big) .tplgrid .tpl span{display:none}
-html.mob #left:not(.big) #tyList>*{max-height:15dvh;overflow:hidden}
 html.mob #tyList{overflow:visible;flex:none}
 /* điện thoại: tab Mẫu chữ — hàng nhóm không bị ép bẹp */
 html.mob #tyChips{flex:none;min-height:46px;align-items:center}
@@ -613,6 +612,10 @@ html.mob #pfPop:not(.big) .pfCard span{display:none}
 #pfPop .popHead .grip{display:none}
 html.mob #pfPop .popHead .grip{display:block}
 html.mob #pfPop .pfTabs{position:relative}
+#pfPop .pfGrpHead{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#a8a9ad;margin:6px 2px 0}
+#tyList .tyPv:empty{min-height:70px;background:rgba(255,255,255,.04);border-radius:4px}
+#pfPop .pfTabs .chip{letter-spacing:0;text-transform:none;border:1px solid var(--ln);border-radius:16px;background:#26262a;color:var(--tx);margin:0}
+#pfPop .pfTabs .chip.on{background:#d6d7da;color:#111;border-color:#d6d7da}
 
 </style>
 </head>
@@ -28332,7 +28335,7 @@ function frameItems(sp) {
   ]);
 }
 // Bảng chọn khung viền trang: nhóm theo chủ đề (mỗi nhóm 4 khung, có hình xem trước), đổi màu, chú thích & chữ ký
-let PF_TAB = 0;
+let PF_TAB = -1; // -1 = Tất cả
 function openFramePicker(btn) {
   const sp = curSpread(); if (!sp) return toast('Chưa có trang');
   let pop = $('#pfPop'); if (pop) { pop.remove(); return; }
@@ -28350,20 +28353,29 @@ function openFramePicker(btn) {
     head.addEventListener('click', (e) => { if (!e.target.closest('.closeX') && isMobile()) pop.classList.toggle('big'); });
     const x = el('button', 'closeX'); x.title = 'Đóng'; x.textContent = '✕'; x.onclick = () => pop.remove(); head.appendChild(x); pop.appendChild(head);
     const tabs = el('div', 'pfTabs');
-    const none = el('button', 'chip' + (k === 'none' ? ' on' : '')); none.textContent = 'Không khung';
-    none.onclick = () => { commit(() => { delete sp.pframe; }); draw(); };
-    tabs.appendChild(none);
-    PF_GROUPS.forEach(([gn], gi) => { const b = el('button', 'chip grp' + (gi === PF_TAB ? ' on' : '')); b.textContent = gn; b.onclick = () => { PF_TAB = gi; draw(); }; tabs.appendChild(b); });
+    if (PF_TAB >= PF_GROUPS.length) PF_TAB = -1;
+    [['Tất cả', -1], ...PF_GROUPS.map(([gn], gi) => [gn, gi])].forEach(([gn, gi]) => { const b = el('button', 'chip pfg' + (gi === PF_TAB ? ' on' : '')); b.textContent = gn; b.onclick = () => { PF_TAB = gi; draw(); }; tabs.appendChild(b); });
     pop.appendChild(tabs);
-    requestAnimationFrame(() => { tabs.scrollLeft = tabX; pop.scrollTop = popY; const on = tabs.querySelector('.chip.grp.on'); if (on && isMobile() && (on.offsetLeft < tabs.scrollLeft || on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) tabs.scrollLeft = Math.max(0, on.offsetLeft - 12); });
-    const grid = el('div', 'pfGrid');
-    PF_GROUPS[PF_TAB][1].forEach(([fk, n]) => {
-      const c = el('button', 'pfCard' + (k === fk ? ' on' : '')); c.title = n;
-      c.innerHTML = pv({ ...(sp.pframe || {}), k: fk, c: k === fk && sp.pframe ? sp.pframe.c : undefined }) + `<span>${esc(n)}</span>`;
-      c.onclick = () => { commit(() => { sp.pframe = { ...(sp.pframe || {}), k: fk, c: k === fk && sp.pframe ? sp.pframe.c : undefined }; }); draw(); };
-      grid.appendChild(c);
+    requestAnimationFrame(() => { tabs.scrollLeft = tabX; pop.scrollTop = popY; const on = tabs.querySelector('.chip.pfg.on'); if (on && isMobile() && (on.offsetLeft < tabs.scrollLeft || on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) tabs.scrollLeft = Math.max(0, on.offsetLeft - 12); });
+    const noneCard = () => {
+      const c = el('button', 'pfCard' + (k === 'none' ? ' on' : '')); c.title = 'Không khung';
+      c.innerHTML = pv({ k: 'none' }) + '<span>Không khung</span>';
+      c.onclick = () => { commit(() => { delete sp.pframe; }); draw(); };
+      return c;
+    };
+    const fillGrid = (grid, list) => {
+      grid.appendChild(noneCard());
+      list.forEach(([fk, n]) => {
+        const c = el('button', 'pfCard' + (k === fk ? ' on' : '')); c.title = n;
+        c.innerHTML = pv({ ...(sp.pframe || {}), k: fk, c: k === fk && sp.pframe ? sp.pframe.c : undefined }) + `<span>${esc(n)}</span>`;
+        c.onclick = () => { commit(() => { sp.pframe = { ...(sp.pframe || {}), k: fk, c: k === fk && sp.pframe ? sp.pframe.c : undefined }; }); draw(); };
+        grid.appendChild(c);
+      });
+    };
+    (PF_TAB < 0 ? PF_GROUPS : [PF_GROUPS[PF_TAB]]).forEach(([gn, list]) => {
+      if (PF_TAB < 0) { const h = el('div', 'pfGrpHead'); h.textContent = gn; pop.appendChild(h); }
+      const grid = el('div', 'pfGrid'); fillGrid(grid, list); pop.appendChild(grid);
     });
-    pop.appendChild(grid);
     if (k !== 'none') {
       const row = el('div', 'pfColors');
       const lb = el('span'); lb.textContent = 'Màu khung:'; row.appendChild(lb);
@@ -28588,7 +28600,7 @@ function typoPreview(t, dark) {
   return svg;
 }
 // Thư viện mẫu chữ (tab "Mẫu chữ" bên trái)
-let TY_FILTER = 'combo';
+let TY_FILTER = 'all';
 function insertFromLib(x) {
   const p = state.project, sp = p.spreads[state.sel];
   if (!sp) return toast('Hãy thêm trang trước khi chèn chữ');
@@ -28596,23 +28608,30 @@ function insertFromLib(x) {
   insertText(state.sel, p.single ? W : W * 1.5, H * 0.3, x.title, x.sub || '', false, x);
   if (isMobile()) mobSheet(null);
 }
+let TY_OBS = null;
 function renderTypoLib() {
   if (!Typo.ready()) return;
   const G = Typo.genreById(state.project.typo.genre);
-  const chips = $('#tyChips'); chips.innerHTML = '';
-  [['combo', 'Thiết kế chữ'], ['icon', 'Có biểu tượng'], ['pairs', 'Câu mẫu'], ['looks', 'Kiểu chữ']].forEach(([k, n]) => {
+  const chips = $('#tyChips'), chipX = chips.scrollLeft; chips.innerHTML = '';
+  [['all', 'Tất cả'], ['combo', 'Thiết kế chữ'], ['icon', 'Có biểu tượng'], ['pairs', 'Câu mẫu'], ['looks', 'Kiểu chữ']].forEach(([k, n]) => {
     const c = el('button', 'chip' + (TY_FILTER === k ? ' on' : '')); c.textContent = n;
     c.onclick = () => { TY_FILTER = k; renderTypoLib(); }; chips.appendChild(c);
   });
+  chips.scrollLeft = chipX;
+  if (TY_OBS) TY_OBS.disconnect();
+  TY_OBS = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.target._pv) { e.target.innerHTML = e.target._pv(); e.target._pv = null; TY_OBS.unobserve(e.target); } }), { root: null, rootMargin: '300px' }) : null;
   const list = $('#tyList'); list.innerHTML = '';
   const card = (x, label, wide) => {
     const c = el('div', 'tyCard' + (wide ? ' wide' : '')); c.title = label;
-    c.innerHTML = `<div class="tyPv">${typoPreview(x)}</div>`;
+    // vẽ hình xem trước khi thẻ cuộn tới (nhiều mẫu mà vẫn mở nhanh)
+    const pvBox = el('div', 'tyPv'); c.appendChild(pvBox);
+    if (TY_OBS) { pvBox._pv = () => typoPreview(x); TY_OBS.observe(pvBox); } else pvBox.innerHTML = typoPreview(x);
     c.onclick = () => insertFromLib(x);
     return c;
   };
   const head = (t) => { const h = el('div', 'tyHead'); h.textContent = t; list.appendChild(h); };
-  if (TY_FILTER === 'combo') {
+  const all = TY_FILTER === 'all';
+  if (all || TY_FILTER === 'combo') {
     // nhóm của chủ đề album đang làm lên đầu
     const gid = G.id === 'journalism' || G.id === 'fashion' ? 'prewedding' : G.id === 'newborn' ? 'family' : G.id;
     const groups = Typo.COMBO_GROUPS.slice().sort((a, b) => (b[0] === gid) - (a[0] === gid));
@@ -28621,13 +28640,16 @@ function renderTypoLib() {
       head(gn);
       L.forEach((c) => list.appendChild(card({ title: c.title || '', sub: c.sub || '', top: c.top || '', by: c.by || '', look: 'combo', combo: c.id }, c.name)));
     });
-  } else if (TY_FILTER === 'icon') {
+  }
+  if (all || TY_FILTER === 'icon') {
     const own = DECOR.find((d) => d[0] === G.id), rest = DECOR.filter((d) => d !== own);
     (own ? [own] : []).concat(rest).forEach(([, name, L]) => { head(name); L.forEach(([n, x]) => list.appendChild(card(x, n))); });
-  } else if (TY_FILTER === 'pairs') {
+  }
+  if (all || TY_FILTER === 'pairs') {
     head('Câu mẫu · ' + G.name);
     G.pairs.forEach(([t, s2], i) => list.appendChild(card({ title: t, sub: s2, v: i % G.style.titles.length }, t)));
-  } else {
+  }
+  if (all || TY_FILTER === 'looks') {
     const [t, s2] = G.pairs[0];
     head('Kiểu trình bày cho “' + t + '”');
     Typo.LOOKS.forEach((L) => list.appendChild(card({ title: t, sub: s2, look: L.k }, L.name)));
