@@ -655,7 +655,8 @@ html.mob #bFlip span{display:none}
 .svGrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;-webkit-touch-callout:default;user-select:auto;pointer-events:auto}
 #saveDlg .row.end button{flex:1}
 /* chống trình duyệt tự phóng to cả trang khi lỡ chạm 2 lần (iPhone): mọi chỗ chỉ cho cuộn & chụm theo ý phần mềm */
-:where(html,body,*){touch-action:manipulation}
+html,body{touch-action:manipulation}
+#canvasWrap,#canvasWrap *{touch-action:none}
 /* ảnh/trang phóng to không bao giờ đè lên các nút: khung xem trước tự cắt gọn, nút nổi luôn ở trên */
 #canvasWrap{position:relative;isolation:isolate;z-index:0}
 .cvBox{position:relative;overflow:hidden}
@@ -663,6 +664,13 @@ html.mob #bFlip span{display:none}
 /* bảng Trang: nút ✕ nằm trong dòng tiêu đề, không chui dưới nút Vừa khung */
 html.mob #bar #info{min-height:32px;display:flex;align-items:center;padding-right:46px}
 html.mob #bar{padding-top:4px}
+/* điện thoại: menu giữ ngón (chuột phải) — menu con mở ngay bên dưới khi chạm dòng có mũi tên › */
+html.mob .ctx.root{max-height:calc(100dvh - 24px);overflow-y:auto}
+html.mob .ctx .it{padding:10px 12px}
+html.mob .ctx .it.has{flex-wrap:wrap}
+html.mob .ctx .it.has .ar{transition:transform .15s}
+html.mob .ctx .it.has.open .ar{transform:rotate(90deg)}
+html.mob .ctx.subm{position:static;flex-basis:100%;width:100%;min-width:0;max-width:none;margin:6px 0 0;padding:4px;background:#2f2f34;border:1px solid #3d3d43;box-shadow:none;max-height:none}
 
 </style>
 </head>
@@ -29002,14 +29010,23 @@ function buildMenu(items) {
     if (it.sub) {
       const arrow = el('span', 'ar'); arrow.textContent = '›'; row.appendChild(arrow);
       const sm = buildMenu(it.sub); sm.classList.add('subm'); row.appendChild(sm);
+      // điện thoại / máy tính bảng: chạm vào dòng có mũi tên › để mở menu con ngay bên dưới
+      row.addEventListener('click', (e) => {
+        if (!isMobile() || sm.contains(e.target)) return;
+        e.stopPropagation();
+        const open = sm.style.display === 'block';
+        $$('.ctx.subm', m).forEach((x) => { if (x !== sm && !x.contains(sm)) x.style.display = 'none'; });
+        sm.style.display = open ? 'none' : 'block'; row.classList.toggle('open', !open);
+      });
       row.addEventListener('mouseenter', () => {
+        if (isMobile()) return;
         const r = row.getBoundingClientRect();
         sm.style.display = 'block';
         const w = sm.offsetWidth, h = sm.offsetHeight;
         sm.style.left = (r.right + w > innerWidth - 8 ? r.left - w + 4 : r.right - 4) + 'px';
         sm.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top - 5)) + 'px';
       });
-      row.addEventListener('mouseleave', () => { sm.style.display = 'none'; });
+      row.addEventListener('mouseleave', () => { if (!isMobile()) sm.style.display = 'none'; });
     } else if (!it.disabled) {
       row.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); it.action(); });
     }
@@ -30626,6 +30643,8 @@ function sheetDrag(head, L, onClose) {
   head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
 }
 function bindMobile() {
+  // bảng Lề & khe nằm trong thanh công cụ trang (bị ẩn khi thu bảng Trang) → đưa ra ngoài để tab Lề luôn mở được
+  { const lp = $('#layoutPop'); if (lp && isMobile() && lp.parentNode !== document.body) document.body.appendChild(lp); }
   addCloseX();
   $('#bSettings').onclick = openSettings;
   $('#setDone').onclick = closeSettings;
@@ -30645,7 +30664,9 @@ function bindMobile() {
   $('#mobClose').onclick = () => mobSheet(null);
   $('#pgClose').onclick = () => pagePanel(false);
   // Giữ ngón tay ~0,6 giây = chuột phải (iPhone không tự có)
-  let lp = null, native = false;
+  let lp = null, native = false, lpAt = 0;
+  // nhấc ngón sau khi giữ: bỏ qua cú “chạm” đó để không bấm nhầm vào mục menu nằm ngay dưới ngón tay
+  document.addEventListener('click', (e) => { if (Date.now() - lpAt < 700) { e.stopPropagation(); e.preventDefault(); lpAt = 0; } }, true);
   document.addEventListener('contextmenu', () => { native = true; }, true);
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') return;
@@ -30654,7 +30675,7 @@ function bindMobile() {
     lp = { sx, sy, t: setTimeout(() => {
       if (native || !lp || PINCH.active) return;
       target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: sx, clientY: sy, button: 2 }));
-      lp = null;
+      lp = null; lpAt = Date.now();
     }, 650) };
   }, true);
   const stop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
