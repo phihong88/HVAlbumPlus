@@ -627,6 +627,33 @@ html.mob #pfPop .popHead{touch-action:none;cursor:ns-resize}
 html.mob .typo .tb:not(.sel) .rw,html.mob .typo .tb:not(.sel) .rz{opacity:0!important;pointer-events:none}
 html.mob .typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}
 @media (hover:none){.typo .tb:not(.sel) .rw,.typo .tb:not(.sel) .rz{opacity:0!important;pointer-events:none}.typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}}
+/* điện thoại: bảng Trang ẩn mặc định, bấm tab Trang để bật lên (có ✕ thu ẩn) */
+html.mob #app:not(.pgOpen) #bar,html.mob #app:not(.pgOpen) #strip{display:none}
+html.mob #app.pgOpen #bar{position:relative;border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.35);animation:pgUp .22s ease}
+html.mob #app.pgOpen #strip{animation:pgUp .22s ease}
+html.mob #bar #info{padding-right:44px}
+html.mob #pgClose{display:flex;top:-16px;right:10px;width:34px;height:34px;background:#2a2a2e;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+@keyframes pgUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+/* điện thoại: dãy nút trên cùng giãn đều; nút AUTO rộng gấp 1,5, màu bạc nhạt */
+html.mob #top{justify-content:space-between;gap:0;padding:0 8px}
+html.mob #top .tgrp{display:contents}
+html.mob #top .sp{display:none}
+html.mob #top>.ib,html.mob #top .tgrp>.ib,html.mob #top>button,html.mob #top .tgrp>button{width:36px;min-width:36px;height:34px;padding:0;margin:0;justify-content:center}
+html.mob #top .brand{width:36px;min-width:36px;margin:0}
+html.mob #bInfo{margin-left:0}
+html.mob #top>#mAuto{width:54px;min-width:54px;background:linear-gradient(180deg,#ececef,#cdced3);color:#1b1b1e;border-color:#d9dadd;box-shadow:0 2px 10px rgba(255,255,255,.08)}
+html.mob #mAuto .autoTag{color:#3a3b40}
+html.mob #bFlip span{display:none}
+/* hộp Lưu vào máy (iPhone/iPad) */
+.svWarn{margin:4px 0 12px;padding:10px 12px;border-radius:8px;background:rgba(224,69,79,.12);border:1px solid rgba(224,69,79,.45);color:#f3d6d8;font-size:13.5px;line-height:1.45}
+.svWarn.ok{background:rgba(120,190,140,.12);border-color:rgba(120,190,140,.45);color:#d5efdd}
+.svBtns{display:flex;flex-direction:column;gap:8px}
+.svBtns .svBtn{height:44px;font-size:15px;justify-content:center}
+.svBtns .svBtn.done{background:#2c2c30;color:#cfe9d6;border-color:#4c7a5a}
+.svHint{margin:10px 0 6px;font-size:12.5px}
+.svGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.svGrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;-webkit-touch-callout:default;user-select:auto;pointer-events:auto}
+#saveDlg .row.end button{flex:1}
 
 </style>
 </head>
@@ -694,6 +721,7 @@ html.mob .typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}
       </div>
     </div>
     <div id="bar">
+      <button id="pgClose" class="closeX mobOnly" title="Thu ẩn bảng Trang">✕</button>
       <div id="info"></div>
       <div class="tools">
         <div class="tg"><span class="tl">Trang</span>
@@ -730,7 +758,7 @@ html.mob .typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}
 
   <footer id="strip"></footer>
   <nav id="mobNav">
-    <button data-m="page" class="on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><span>Trang</span></button>
+    <button data-m="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><span>Trang</span></button>
     <button data-m="photos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg><span>Ảnh</span></button>
     <button data-m="tpls"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Mẫu</span></button>
     <button data-m="typo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Chữ</span></button>
@@ -836,6 +864,16 @@ html.mob .typo .tb:not(.sel):hover .hit{stroke:none;fill:transparent}
   </div>
 </div>
 <!-- Video slideshow -->
+<div id="saveDlg" class="modal" hidden>
+  <div class="card slim">
+    <h3>Lưu vào máy</h3>
+    <p id="svWarn" class="svWarn">⚠ File <b>chưa được lưu</b>. Bấm <b>Lưu vào Ảnh</b> rồi chọn <b>“Lưu … hình ảnh”</b> trong bảng Chia sẻ để hoàn tất.</p>
+    <div id="svBtns" class="svBtns"></div>
+    <div id="svHint" class="mu svHint"></div>
+    <div id="svGrid" class="svGrid"></div>
+    <div class="row end"><button id="svDl">Tải về (app Tệp)</button><button id="svClose">Đóng</button></div>
+  </div>
+</div>
 <div id="setDlg" class="modal" hidden>
   <div class="card slim">
     <h3>Cài đặt album</h3>
@@ -23212,7 +23250,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.15.3-web';
+  const VERSION = '1.15.4-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -23429,7 +23467,11 @@ if (typeof exports === 'object' && typeof module === 'object') {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   let outHandle = null;
+  // iPhone / iPad / Android (không chọn được thư mục): giữ file lại để người dùng bấm “Lưu vào Ảnh” qua bảng Chia sẻ
+  const SAVE_SHARE = !window.showDirectoryPicker && !!(navigator.canShare && navigator.share);
+  let OUTBOX = [];
   async function writeOut(name, blob) {
+    if (SAVE_SHARE && !outHandle) { OUTBOX.push({ name, blob }); return name; }
     if (outHandle) { const fh = await outHandle.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); }
     else { download(blob, name); await new Promise((r) => setTimeout(r, 400)); }
     return name;
@@ -23656,7 +23698,8 @@ if (typeof exports === 'object' && typeof module === 'object') {
       const blob = new Blob([V.target.buffer], { type: 'video/mp4' });
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = lastUrl; a.download = V.out; document.body.appendChild(a); a.click(); a.remove();
+      if (SAVE_SHARE) OUTBOX.push({ name: V.out, blob });
+      else { const a = document.createElement('a'); a.href = lastUrl; a.download = V.out; document.body.appendChild(a); a.click(); a.remove(); }
       const r = { ok: true, file: V.out, url: lastUrl, mb: blob.size / 1048576, noAudio: V.noAudio };
       return r;
     } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
@@ -23670,6 +23713,15 @@ if (typeof exports === 'object' && typeof module === 'object') {
 
   /* ---------- window.api ---------- */
   window.api = {
+    isWeb: true,
+    takeOutbox: () => { const o = OUTBOX; OUTBOX = []; return o; },
+    downloadFile: (blob, name) => download(blob, name),
+    // mở bảng Chia sẻ của iOS với các file → “Lưu x hình ảnh / Lưu video / Lưu vào Tệp”
+    shareFiles: async (items) => {
+      const files = items.map((x) => new File([x.blob], x.name, { type: x.blob.type || (/\.jpe?g$/i.test(x.name) ? 'image/jpeg' : /\.mp4$/i.test(x.name) ? 'video/mp4' : 'application/octet-stream') }));
+      if (!navigator.canShare || !navigator.canShare({ files })) return 'unsupported';
+      try { await navigator.share({ files }); return 'ok'; } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : 'error'; }
+    },
     licenseStatus: licStatus, activate, verifyLicense, appVersion: () => Promise.resolve(VERSION),
     pickFolder: async () => (await pickFolderFiles()).map(token),
     pickFiles: async () => (await pickInput({ multiple: true, accept: 'image/*,.heic,.heif,.hif,.tif,.tiff,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pef,.srw' })).map(token),
@@ -27963,7 +28015,7 @@ const PF_GROUPS = [
   ['Cổ điển · Phim', [['polaroid', 'Polaroid · chữ viết tay', '#FBFAF6', 1], ['film', 'Dải phim', '#0E0E0E'], ['white', 'Viền trắng rộng', '#FFFFFF'], ['gold', 'Viền vàng sang trọng', '#C9A257']]],
   ['Cưới · Tình yêu', [['wedLeaf', 'Nhành lá bốn góc', '#9C8A5A'], ['wedHeart', 'Viền đôi · trái tim', '#C9A257'], ['wedLaurel', 'Vòng nguyệt quế · chữ ký', '#B8925A', 1], ['wedScript', 'Viền giấy · chữ thư pháp', '#FBF8F2', 1]]],
   ['Kỷ yếu · Học trò', [['ybCap', 'Mũ cử nhân bốn góc', '#1F3A5F'], ['ybStars', 'Lấp lánh thanh xuân', '#E3A33B'], ['ybPlane', 'Máy bay giấy · đường bay', '#2F6FB2'], ['ybNote', 'Trang vở · gáy lò xo', '#2F6FB2', 1]]],
-  ['Tết · Xuân', [['tet', 'Cành mai', '#B3141E'], ['dao', 'Cành đào', '#D9658C'], ['tetLantern', 'Đèn lồng treo', '#B3141E'], ['tetFirework', 'Pháo hoa · viền vàng đỏ', '#B3141E']]],
+  ['Tết · Xuân', [['tet', 'Cành mai', '#B3141E'], ['dao', 'Cành đào', '#D9658C'], ['tetLantern', 'Đèn lồng treo', '#B3141E'], ['tetFirework', 'Pháo hoa · viền vàng đỏ', '#B3141E'], ['tetGoldFret', 'Đèn lồng · khung vàng hoa văn', '#FFFDF9'], ['tetRing', 'Vòng hoa văn · đèn lồng · mây vàng', '#FFFDF9'], ['tetRedLattice', 'Viền đỏ góc thắt · đèn lồng · mây đỏ', '#EFE7D6'], ['tetFlowers', 'Hoa đỏ bốn góc · khung vàng', '#FFFDF9']]],
   ['Giáng sinh', [['noel', 'Bông tuyết bốn góc', '#1E4A36'], ['noelTree', 'Cây thông · tuyết', '#1E4A36'], ['noelSnow', 'Tuyết rơi viền trên', '#2B5D86'], ['noelCandy', 'Kẹo gậy sọc đỏ', '#C21F2B']]],
   ['Valentine', [['valHeart', 'Tim bốn góc', '#C8102E'], ['valHearts', 'Viền tim rải', '#D94F6B'], ['valLine', 'Chỉ mảnh · tim giữa', '#C8102E'], ['valPink', 'Viền hồng · tim nhỏ', '#F3C6D0']]],
   ['Ngày lễ · 8/3 · 20/10 · 20/11', [['holFlower', 'Hoa đào · viền vàng', '#C9A257'], ['holLaurel', 'Nguyệt quế tri ân', '#B8925A', 1], ['holConfetti', 'Kim tuyến lễ hội', '#E3A33B'], ['holRibbon', 'Dải ruy băng góc', '#C8102E']]],
@@ -27985,6 +28037,90 @@ function pfDate(sp) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const pfLum = (hex) => { const n = parseInt((hex || '#000').slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+/* ---- hoạ tiết Tết vẽ màu (đèn lồng 3D, hoa đỏ viền vàng, mây vàng / mây đỏ, viền hoa văn) ---- */
+let PFID = 0;
+const TET = (() => {
+  const R2 = (v) => Math.round(v * 100) / 100;
+  const P = (pts) => pts.map((q, i) => (i ? 'L' : 'M') + R2(q[0]) + ' ' + R2(q[1])).join('');
+  const gold = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A7124"/><stop offset=".45" stop-color="#F4D684"/><stop offset=".7" stop-color="#C79A3E"/><stop offset="1" stop-color="#8E6A22"/></linearGradient>`;
+  // đèn lồng đỏ 3D treo trên sợi chỉ từ mép trên (y0) xuống tới top
+  function lantern(cx, y0, top, L) {
+    const id = 'tl' + (++PFID), rx = L / 2, ry = L * 0.46, cy = top + L * 0.1 + ry;
+    let o = `<defs><radialGradient id="${id}" cx=".36" cy=".38" r=".75"><stop offset="0" stop-color="#F45B45"/><stop offset=".55" stop-color="#C81820"/><stop offset="1" stop-color="#76090E"/></radialGradient>${gold(id + 'g')}<radialGradient id="${id}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#C81820" stop-opacity=".22"/><stop offset="1" stop-color="#C81820" stop-opacity="0"/></radialGradient></defs>`;
+    o += `<ellipse cx="${R2(cx + rx * 0.15)}" cy="${R2(cy + ry * 0.25)}" rx="${R2(rx * 1.35)}" ry="${R2(ry * 1.2)}" fill="url(#${id}s)"/>`;
+    o += `<path d="M${R2(cx)} ${R2(y0)}V${R2(top)}" stroke="#C9A257" stroke-width="${R2(Math.max(0.18, L * 0.012))}"/>`;
+    o += `<rect x="${R2(cx - L * 0.045)}" y="${R2(top - L * 0.07)}" width="${R2(L * 0.09)}" height="${R2(L * 0.09)}" rx="${R2(L * 0.04)}" fill="none" stroke="url(#${id}g)" stroke-width="${R2(L * 0.018)}"/>`;
+    o += `<ellipse cx="${R2(cx)}" cy="${R2(cy)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="url(#${id})"/>`;
+    [0.33, 0.66, 0.9].forEach((t) => { o += `<ellipse cx="${R2(cx)}" cy="${R2(cy)}" rx="${R2(rx * t)}" ry="${R2(ry)}" fill="none" stroke="#F0C766" stroke-opacity=".55" stroke-width="${R2(L * 0.012)}"/>`; });
+    o += `<path d="M${R2(cx)} ${R2(cy - ry)}V${R2(cy + ry)}" stroke="#F0C766" stroke-opacity=".55" stroke-width="${R2(L * 0.012)}"/>`;
+    o += `<rect x="${R2(cx - rx * 0.42)}" y="${R2(cy - ry - L * 0.06)}" width="${R2(rx * 0.84)}" height="${R2(L * 0.11)}" rx="${R2(L * 0.03)}" fill="url(#${id}g)"/>`;
+    o += `<rect x="${R2(cx - rx * 0.4)}" y="${R2(cy + ry - L * 0.05)}" width="${R2(rx * 0.8)}" height="${R2(L * 0.1)}" rx="${R2(L * 0.03)}" fill="url(#${id}g)"/>`;
+    for (let i = -2; i <= 2; i++) o += `<path d="M${R2(cx + i * L * 0.025)} ${R2(cy + ry + L * 0.05)}V${R2(cy + ry + L * 0.36)}" stroke="#D8202A" stroke-width="${R2(L * 0.016)}"/>`;
+    o += `<rect x="${R2(cx - L * 0.07)}" y="${R2(cy + ry + L * 0.04)}" width="${R2(L * 0.14)}" height="${R2(L * 0.06)}" rx="${R2(L * 0.02)}" fill="url(#${id}g)"/>`;
+    [[0, 0.05, 0.15], [0.42, -0.42, 0.075], [0.38, 0.45, 0.07], [-0.4, 0.4, 0.06]].forEach(([fx, fy, fr]) => { o += flower6(cx + fx * rx, cy + fy * ry, L * fr, '#F3CF6E'); });
+    return o;
+  }
+  function flower6(cx, cy, r, col) {
+    let d = '';
+    for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; d += `<ellipse cx="${R2(cx + Math.cos(a) * r * 0.55)}" cy="${R2(cy + Math.sin(a) * r * 0.55)}" rx="${R2(r * 0.48)}" ry="${R2(r * 0.2)}" transform="rotate(${R2((a * 180) / Math.PI)} ${R2(cx + Math.cos(a) * r * 0.55)} ${R2(cy + Math.sin(a) * r * 0.55)})" fill="${col}"/>`; }
+    return d + `<circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r * 0.16)}" fill="#B87A1E"/>`;
+  }
+  // hoa đỏ nhiều lớp cánh, viền vàng
+  function redFlower(cx, cy, r, rot) {
+    const id = 'tf' + (++PFID);
+    let o = `<defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E9312F"/><stop offset="1" stop-color="#8E0A10"/></linearGradient>${gold(id + 'g')}</defs><g transform="rotate(${rot || 0} ${R2(cx)} ${R2(cy)})">`;
+    const petal = (len, wid, a, fill, stroke) => `<path transform="translate(${R2(cx)} ${R2(cy)}) rotate(${R2(a)})" d="M0 0C${R2(wid)} ${R2(-len * 0.25)} ${R2(wid)} ${R2(-len * 0.78)} 0 ${R2(-len)}C${R2(-wid)} ${R2(-len * 0.78)} ${R2(-wid)} ${R2(-len * 0.25)} 0 0Z" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${R2(r * 0.025)}"` : ''}/>`;
+    for (let i = 0; i < 8; i++) o += petal(r, r * 0.34, i * 45, `url(#${id})`, `url(#${id}g)`);
+    for (let i = 0; i < 8; i++) o += petal(r * 0.42, r * 0.07, i * 45, '#F3CF6E');
+    for (let i = 0; i < 8; i++) o += petal(r * 0.62, r * 0.22, i * 45 + 22.5, '#C81820', `url(#${id}g)`);
+    o += `<circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r * 0.2)}" fill="url(#${id}g)"/><circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r * 0.09)}" fill="#9A1016"/>`;
+    return o + '</g>';
+  }
+  // mây vàng dạng vạch bo tròn xếp bậc
+  function goldCloud(x, y, s, flip) {
+    const id = 'tc' + (++PFID), hh = s * 0.11, k = flip ? -1 : 1;
+    const bar = (dx, dy, w) => { const x0 = flip ? x - dx - w : x + dx; return `<rect x="${R2(x0)}" y="${R2(y + dy)}" width="${R2(w)}" height="${R2(hh)}" rx="${R2(hh / 2)}" fill="url(#${id})"/>`; };
+    return `<defs>${gold(id)}</defs>` + bar(s * 0.25, 0, s * 0.55) + bar(0, s * 0.16, s * 0.72) + bar(s * 0.35, s * 0.32, s * 0.5) + `<path d="M${R2(x + k * s * 0.25)} ${R2(y + hh / 2)}a${R2(s * 0.08)} ${R2(s * 0.08)} 0 0 ${flip ? 1 : 0} 0 ${R2(s * 0.16)}" fill="none" stroke="url(#${id})" stroke-width="${R2(hh * 0.55)}"/>`;
+  }
+  // mây đỏ cát tường (viền vàng, xoáy vàng)
+  function redCloud(x, y, s) {
+    const id = 'tr' + (++PFID);
+    let o = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5342C"/><stop offset="1" stop-color="#B3141E"/></linearGradient></defs>`;
+    o += `<ellipse cx="${R2(x + s * 0.55)}" cy="${R2(y + s * 0.5)}" rx="${R2(s * 0.55)}" ry="${R2(s * 0.06)}" fill="#000" fill-opacity=".08"/>`;
+    const d = `M${R2(x)} ${R2(y + s * 0.42)}C${R2(x - s * 0.02)} ${R2(y + s * 0.2)} ${R2(x + s * 0.2)} ${R2(y + s * 0.1)} ${R2(x + s * 0.3)} ${R2(y + s * 0.22)}C${R2(x + s * 0.32)} ${R2(y)} ${R2(x + s * 0.62)} ${R2(y - s * 0.04)} ${R2(x + s * 0.66)} ${R2(y + s * 0.2)}C${R2(x + s * 0.8)} ${R2(y + s * 0.14)} ${R2(x + s * 0.9)} ${R2(y + s * 0.3)} ${R2(x + s * 0.82)} ${R2(y + s * 0.4)}C${R2(x + s * 0.95)} ${R2(y + s * 0.44)} ${R2(x + s * 1.1)} ${R2(y + s * 0.44)} ${R2(x + s * 1.2)} ${R2(y + s * 0.48)}L${R2(x + s * 0.1)} ${R2(y + s * 0.48)}C${R2(x + s * 0.03)} ${R2(y + s * 0.48)} ${R2(x)} ${R2(y + s * 0.45)} ${R2(x)} ${R2(y + s * 0.42)}Z`;
+    o += `<path d="${d}" fill="url(#${id})" stroke="#E8B54A" stroke-width="${R2(s * 0.018)}"/>`;
+    const sw = (cx, cy, r) => `<path d="M${R2(cx + r)} ${R2(cy)}a${R2(r)} ${R2(r)} 0 1 1 ${R2(-r)} ${R2(-r)}a${R2(r * 0.6)} ${R2(r * 0.6)} 0 1 1 ${R2(r * 0.55)} ${R2(r * 0.6)}" fill="none" stroke="#F3CF6E" stroke-width="${R2(s * 0.03)}" stroke-linecap="round"/>`;
+    return o + sw(x + s * 0.2, y + s * 0.34, s * 0.09) + sw(x + s * 0.5, y + s * 0.22, s * 0.12);
+  }
+  // khung kép vàng, góc hoa văn vuông kiểu Á Đông
+  function fretFrame(x, y, w, h, g, q, col, sw) {
+    let o = '';
+    const r = (a, b, c2, d2) => `<rect x="${R2(a)}" y="${R2(b)}" width="${R2(c2)}" height="${R2(d2)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+    o += r(x, y, w, h) + r(x + g, y + g, w - 2 * g, h - 2 * g);
+    [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      o += `<rect x="${R2(sx > 0 ? cx - q / 2 : cx - q / 2)}" y="${R2(cy - q / 2)}" width="${R2(q)}" height="${R2(q)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+      o += `<rect x="${R2(cx + sx * g - q * 0.32)}" y="${R2(cy + sy * g - q * 0.32)}" width="${R2(q * 0.64)}" height="${R2(q * 0.64)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+    });
+    return o;
+  }
+  // vòng tròn hoa văn chữ Vạn (key) quanh ô ảnh tròn
+  function keyRing(cx, cy, r1, r2, col, sw) {
+    const N = Math.max(18, Math.round((2 * Math.PI * r2) / ((r2 - r1) * 1.15))), seg = (2 * Math.PI) / N;
+    const key = [[0, 0], [0, 1], [0.78, 1], [0.78, 0.25], [0.3, 0.25], [0.3, 0.62], [0.55, 0.62]];
+    let d = '';
+    for (let i = 0; i < N; i++) {
+      const a0 = i * seg, pt = ([u, v]) => { const a = a0 + u * seg, rr = r1 + v * (r2 - r1); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; };
+      d += P(key.map(pt));
+    }
+    return `<circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r1)}" fill="none" stroke="${col}" stroke-width="${sw}"/><circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r2 + (r2 - r1) * 0.22)}" fill="none" stroke="${col}" stroke-width="${sw}"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="miter"/>`;
+  }
+  // góc nút thắt đỏ (hai ô vuông lồng nhau)
+  function knotCorner(cx, cy, sx, sy, q, col, sw) {
+    const sq = (ax, ay, a) => `<rect x="${R2(sx > 0 ? ax : ax - a)}" y="${R2(sy > 0 ? ay : ay - a)}" width="${R2(a)}" height="${R2(a)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+    return sq(cx, cy, q) + sq(cx + sx * q * 0.38, cy + sy * q * 0.38, q) + sq(cx + sx * q * 0.19, cy + sy * q * 0.19, q * 0.24);
+  }
+  return { lantern, redFlower, goldCloud, redCloud, fretFrame, keyRing, knotCorner };
+})();
 function pageFrameSvg(sp, pf) {
   pf = pf || sp.pframe;
   if (!pf || !pf.k || pf.k === 'none') return '';
@@ -28149,6 +28285,33 @@ function pageFrameSvg(sp, pf) {
         const s = icw('lantern', lw * (drop > 0.08 ? 1 : 0.75)), lx = x + w * fx - s.w / 2, ly = y + h * drop;
         out += `<path d="M${R2(x + w * fx)} ${R2(y)}V${R2(ly + 0.5)}" stroke="#8A6A3B" stroke-width="0.35"/>` + icon('lantern', lw * (drop > 0.08 ? 1 : 0.75), lx, ly, k === 'moonLantern' ? c : '#C8102E');
       });
+    } else if (k === 'tetGoldFret') {
+      // nền viền sáng + khung kép vàng góc hoa văn, 2 đèn lồng treo bên trái, hoa đỏ góc dưới trái & trên phải
+      const bw = m * 0.06; out += band(x, y, w, h, bw, bw, bw, bw);
+      out += TET.fretFrame(x + bw * 0.55, y + bw * 0.55, w - bw * 1.1, h - bw * 1.1, m * 0.018, m * 0.035, '#C9A257', Math.max(0.3, m * 0.0028));
+      out += TET.lantern(x + w * 0.13, y - BL, y + h * 0.16, m * 0.15) + TET.lantern(x + w * 0.27, y - BL, y + h * 0.3, m * 0.14);
+      out += TET.redFlower(x + m * 0.02, y + h - m * 0.03, m * 0.14, 10) + TET.redFlower(x + w - m * 0.01, y + m * 0.01, m * 0.11, -20);
+    } else if (k === 'tetRing') {
+      // nền phủ, ô ảnh tròn giữa, vòng hoa văn vàng, 2 đèn lồng hai bên, mây vàng, hoa đỏ 2 góc dưới
+      const cx = x + w / 2, cy = y + h / 2, r = m * 0.36, Xb = x - (x <= 0.01 ? BL : 0), Yb = y - BL, Wb = w + (x <= 0.01 ? BL : 0) + (x + w >= SW - 0.01 ? BL : 0), Hb = h + 2 * BL;
+      out += `<path fill-rule="evenodd" fill="${c}" d="M${R2(Xb)} ${R2(Yb)}h${R2(Wb)}v${R2(Hb)}h${R2(-Wb)}Z M${R2(cx + r)} ${R2(cy)}a${R2(r)} ${R2(r)} 0 1 0 ${R2(-2 * r)} 0a${R2(r)} ${R2(r)} 0 1 0 ${R2(2 * r)} 0Z"/>`;
+      out += TET.keyRing(cx, cy, r, r + m * 0.035, '#C9A257', Math.max(0.3, m * 0.0028));
+      out += TET.lantern(x + w * 0.14, y - BL, y + h * 0.2, m * 0.15) + TET.lantern(x + w * 0.86, y - BL, y + h * 0.14, m * 0.15);
+      out += TET.goldCloud(x + w * 0.16, y + h * 0.07, m * 0.16) + TET.goldCloud(x + w * 0.84, y + h * 0.78, m * 0.2, true);
+      out += TET.redFlower(x + m * 0.01, y + h - m * 0.02, m * 0.13, 15) + TET.redFlower(x + w - m * 0.01, y + h - m * 0.02, m * 0.13, -15);
+    } else if (k === 'tetRedLattice') {
+      // nền kem mỏng, viền chỉ đỏ có nút thắt bốn góc, đèn lồng góc phải, mây đỏ góc dưới trái
+      const bw = m * 0.035, col = '#D7261E', lw = Math.max(0.35, m * 0.004), a = bw + m * 0.012, q = m * 0.07;
+      out += band(x, y, w, h, bw, bw, bw, bw);
+      out += `<rect x="${R2(x + a + q * 0.5)}" y="${R2(y + a + q * 0.5)}" width="${R2(w - 2 * a - q)}" height="${R2(h - 2 * a - q)}" fill="none" stroke="${col}" stroke-width="${lw}"/>`;
+      out += [[x + a, y + a, 1, 1], [x + w - a, y + a, -1, 1], [x + a, y + h - a, 1, -1], [x + w - a, y + h - a, -1, -1]].map(([cx, cy, sx, sy]) => TET.knotCorner(cx, cy, sx, sy, q, col, lw)).join('');
+      out += TET.lantern(x + w * 0.8, y - BL, y + h * 0.14, m * 0.17);
+      out += TET.redCloud(x + w * 0.03, y + h * 0.74, m * 0.22) + TET.redCloud(x + w * 0.17, y + h * 0.84, m * 0.15);
+    } else if (k === 'tetFlowers') {
+      // khung vàng mảnh + hoa đỏ bốn góc
+      const bw = m * 0.05; out += band(x, y, w, h, bw, bw, bw, bw);
+      out += TET.fretFrame(x + bw * 0.6, y + bw * 0.6, w - bw * 1.2, h - bw * 1.2, m * 0.014, m * 0.03, '#C9A257', Math.max(0.3, m * 0.0026));
+      [[x, y, 30], [x + w, y, -60], [x, y + h, 120], [x + w, y + h, -150]].forEach(([fx, fy, rot]) => { out += TET.redFlower(fx, fy, m * 0.13, rot); });
     } else if (k === 'tetFirework') {
       out += band(x, y, w, h, 2.4, 2.4, 2.4, 2.4) + rect(x + 4.8, y + 4.8, w - 9.6, h - 9.6, 0.4, '', '#C9A257');
       [[0.1, 0.12, 0.15, '#E3A33B'], [0.2, 0.07, 0.08, c], [0.9, 0.1, 0.13, '#E3A33B'], [0.8, 0.16, 0.07, c]].forEach(([fx, fy, fz, col]) => { const s = icw('firework', m * fz); out += icon('firework', m * fz, x + w * fx - s.w / 2, y + h * fy - s.h / 2, col); });
@@ -30231,6 +30394,7 @@ async function openExport() {
   if (!(LIC && LIC.ok)) { LIC = await api.licenseStatus(); if (!LIC.ok && !(await requireLicense())) return; }
   if (!state.project.spreads.length) return toast('Chưa có trang đôi để xuất');
   $('#exName').value = state.project.name; $('#exBar').style.width = '0'; $('#exMsg').textContent = ''; exInfoUpdate();
+  if (api.isWeb && !window.showDirectoryPicker) { exDir = 'Tải về'; $('#exDir').parentNode.hidden = true; } // iPhone/iPad: lưu thẳng vào Tải về, không bắt chọn thư mục
   $('#exportDlg').hidden = false;
 }
 $('#exBleed').onchange = exInfoUpdate;
@@ -30253,13 +30417,64 @@ $('#exStart').onclick = async () => {
     overlays: state.project.spreads.map((sp, i) => overlaysOf(i, true)),
   });
   btn.disabled = false;
-  if (r.ok) { $('#exMsg').textContent = `Hoàn tất: ${r.files.length} file`; $('#exBar').style.width = '100%'; if (r.files[0]) api.showInFolder(r.files[0]); }
+  if (r.ok) {
+    $('#exMsg').textContent = `Hoàn tất: ${r.files.length} file`; $('#exBar').style.width = '100%';
+    const box = api.takeOutbox ? api.takeOutbox() : [];
+    if (box.length) openSaveDlg(box); else if (r.files[0]) api.showInFolder(r.files[0]);
+  }
   else $('#exMsg').textContent = r.cancelled ? 'Đã hủy' : 'Lỗi: ' + r.error;
 };
 
 /* ---------- Chụm/mở hai ngón tay (màn hình cảm ứng) ----------
  * Trên ảnh ĐANG CHỌN: phóng to/thu nhỏ ảnh trong khung (kéo hai ngón để dời ảnh).
  * Chỗ khác: phóng to/thu nhỏ cả trang quanh điểm giữa hai ngón. */
+/* ---------- Lưu file trên iPhone / iPad: bảng Chia sẻ → “Lưu vào Ảnh” (bấm giữ từng ảnh cũng lưu được) ---------- */
+let SV = null;
+function openSaveDlg(items) {
+  SV = { items, saved: new Set(), warned: false, urls: [] };
+  const isPic = (x) => /\.(jpe?g|png)$/i.test(x.name), isVid = (x) => /\.mp4$/i.test(x.name);
+  const btns = $('#svBtns'); btns.innerHTML = '';
+  const groups = [];
+  const media = items.filter((x) => isPic(x) || isVid(x)), other = items.filter((x) => !isPic(x) && !isVid(x));
+  for (let i = 0; i < media.length; i += 10) groups.push({ list: media.slice(i, i + 10), photos: true });
+  if (other.length) groups.push({ list: other, photos: false });
+  groups.forEach((g, gi) => {
+    const b = el('button', 'gold svBtn');
+    const lab = g.photos ? (g.list.some(isVid) ? 'Lưu video vào Ảnh' : 'Lưu vào Ảnh') : 'Lưu vào Tệp';
+    const rng = groups.filter((x) => x.photos).length > 1 && g.photos ? ` (${items.indexOf(g.list[0]) + 1}–${items.indexOf(g.list[g.list.length - 1]) + 1})` : g.list.length > 1 ? ` (${g.list.length} ${g.photos && !g.list.some(isVid) ? 'ảnh' : 'file'})` : '';
+    b.textContent = lab + rng;
+    b.onclick = async () => {
+      b.disabled = true;
+      const res = await api.shareFiles(g.list);
+      b.disabled = false;
+      if (res === 'ok') { g.list.forEach((x) => SV.saved.add(x)); b.textContent = '✓ Đã lưu' + rng; b.classList.add('done'); svUpdate(); }
+      else if (res === 'unsupported') { toast('Máy không mở được bảng Chia sẻ — dùng “Tải về (app Tệp)” hoặc bấm giữ từng ảnh'); }
+    };
+    btns.appendChild(b);
+  });
+  const pics = items.filter(isPic), grid = $('#svGrid'); grid.innerHTML = '';
+  if (pics.length && pics.length <= 12) {
+    $('#svHint').textContent = 'Hoặc bấm giữ từng ảnh bên dưới → “Lưu vào Ảnh”.';
+    pics.forEach((x) => { const u = URL.createObjectURL(x.blob); SV.urls.push(u); const im = el('img'); im.src = u; im.loading = 'lazy'; im.decoding = 'async'; im.alt = x.name; grid.appendChild(im); });
+  } else $('#svHint').textContent = pics.length ? `${pics.length} ảnh — lưu theo từng đợt 10 ảnh để máy không bị treo.` : '';
+  $('#svClose').textContent = 'Đóng';
+  svUpdate();
+  $('#saveDlg').hidden = false;
+}
+function svUpdate() {
+  const all = SV && SV.items.every((x) => SV.saved.has(x));
+  $('#svWarn').innerHTML = all ? '✓ Đã lưu xong. Ảnh nằm trong app <b>Ảnh</b>, file khác nằm trong app <b>Tệp</b>.' : '⚠ File <b>chưa được lưu</b>. Bấm <b>Lưu vào Ảnh</b> rồi chọn <b>“Lưu … hình ảnh”</b> trong bảng Chia sẻ để hoàn tất.';
+  $('#svWarn').classList.toggle('ok', !!all);
+}
+function closeSaveDlg(force) {
+  if (!SV) { $('#saveDlg').hidden = true; return; }
+  const all = SV.items.every((x) => SV.saved.has(x));
+  if (!all && !force && !SV.warned) { SV.warned = true; $('#svClose').textContent = 'Vẫn đóng'; toast('File chưa lưu sẽ mất khi đóng — bấm “Vẫn đóng” nếu chắc chắn'); return; }
+  SV.urls.forEach((u) => URL.revokeObjectURL(u)); SV = null; $('#svGrid').innerHTML = ''; $('#saveDlg').hidden = true;
+}
+$('#svClose').onclick = () => closeSaveDlg(false);
+$('#svDl').onclick = async () => { if (!SV) return; for (const x of SV.items) { api.downloadFile(x.blob, x.name); SV.saved.add(x); await new Promise((r) => setTimeout(r, 450)); } svUpdate(); };
+
 const PINCH = { active: false };
 function bindPinch() {
   const wrap = $('#canvasWrap'), pts = new Map();
@@ -30344,11 +30559,18 @@ function setMobClass() {
 }
 setMobClass();
 const isMobile = () => document.documentElement.classList.contains('mob');
+/* Điện thoại: bảng “Trang” (công cụ trang + dãy trang) bật lên / thu ẩn để khung xem trước rộng tối đa */
+function pagePanel(on) {
+  const A = $('#app'); if (A.classList.contains('pgOpen') === !!on) return;
+  A.classList.toggle('pgOpen', !!on);
+  $$('#mobNav [data-m]').forEach((b) => { if (b.dataset.m === 'page') b.classList.toggle('on', !!on); else if (on) b.classList.remove('on'); });
+  requestAnimationFrame(() => renderStage());
+}
 function mobSheet(tab) {
   const L = $('#left');
   if (!tab || (L.classList.contains('mopen') && L.dataset.mtab === tab)) { L.classList.remove('mopen'); L.dataset.mtab = ''; }
   else { L.classList.add('mopen'); L.dataset.mtab = tab; const b = $(`#left .tabs [data-tab="${tab}"]`); if (b) b.click(); $('#sheetTitle').textContent = { photos: 'Ảnh', tpls: 'Khuôn mẫu', typo: 'Mẫu chữ' }[tab] || ''; }
-  $$('#mobNav [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === (L.dataset.mtab || 'page')));
+  $$('#mobNav [data-m]').forEach((b) => b.classList.toggle('on', L.dataset.mtab ? b.dataset.m === L.dataset.mtab : b.dataset.m === 'page' && $('#app').classList.contains('pgOpen')));
 }
 /* Điện thoại: các lựa chọn album (kiểu trang, khổ, thể loại, năm, chữ) gom vào hộp “Cài đặt album” */
 const SET_FIELDS = [['pMode', 'Kiểu trang'], ['pSize', 'Khổ trang'], ['pGenre', 'Thể loại'], ['pYear', 'Năm hiển thị'], ['pTypoSw', 'Chữ trang trí']];
@@ -30406,11 +30628,13 @@ function bindMobile() {
   $('#setDlg').addEventListener('click', (e) => { if (e.target.id === 'setDlg') closeSettings(); });
   $$('#mobNav [data-m]').forEach((b) => (b.onclick = () => {
     const m = b.dataset.m;
-    if (m === 'page') mobSheet(null);
-    else if (m === 'photos' || m === 'tpls' || m === 'typo') mobSheet(m);
+    if (m === 'page') { mobSheet(null); pagePanel(!$('#app').classList.contains('pgOpen')); return; }
+    pagePanel(false);
+    if (m === 'photos' || m === 'tpls' || m === 'typo') mobSheet(m);
     else { mobSheet(null); const t = $('#' + m); if (t) t.click(); }
   }));
   $('#mobClose').onclick = () => mobSheet(null);
+  $('#pgClose').onclick = () => pagePanel(false);
   // Giữ ngón tay ~0,6 giây = chuột phải (iPhone không tự có)
   let lp = null, native = false;
   document.addEventListener('contextmenu', () => { native = true; }, true);
@@ -30553,6 +30777,8 @@ function bindVideo() {
       const e2 = await api.videoEnd();
       $('#vBar').style.width = '100%';
       $('#vMsg').textContent = e2.ok ? `Hoàn tất: ${e2.file.split(/[\\/]/).pop()} · ${mmss(P.total)}` + (e2.mb ? ` · ${e2.mb.toFixed(1)} MB` : '') + (e2.noAudio ? ' · trình duyệt này không ghép được nhạc, video không có tiếng' : '') : 'Lỗi ghép video: ' + e2.error;
+      const vbox = api.takeOutbox ? api.takeOutbox() : [];
+      if (vbox.length) openSaveDlg(vbox);
       if (e2.ok && e2.url) { const a = el('a'); a.href = e2.url; a.download = e2.file; a.textContent = ' · Tải lại video'; a.style.color = 'var(--gold)'; $('#vMsg').appendChild(a); }
     }
     VID.busy = false; $('#vStart').disabled = false; $('#vClose').textContent = 'Đóng';
