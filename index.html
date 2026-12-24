@@ -678,6 +678,28 @@ html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56p
 .msBody .ctx .it .ar{font-size:20px}
 .msBody .ctx .it small{font-size:12px}
 .msBody .ctx .sep{margin:6px 4px}
+/* Dự án của tôi */
+#projDlg .card{width:min(620px,94vw)}
+.pjSaveRow{display:flex;gap:8px;margin:4px 0 12px}
+.pjSaveRow input{flex:1;min-width:0;height:38px;font-size:15px;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:0 10px;color:var(--tx);outline:none}
+.pjSaveRow input:focus{border-color:var(--gold)}
+.pjSaveRow button{white-space:nowrap}
+.pjList{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,460px);overflow-y:auto;padding-right:2px}
+.pjItem{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--ln);border-radius:10px;background:rgba(255,255,255,.02)}
+.pjItem.on{border-color:var(--gold)}
+.pjThumb{width:64px;height:64px;flex:none;border-radius:6px;background:#2a2a2e;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pjThumb img{max-width:100%;max-height:100%;display:block}
+.pjInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pjInfo b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pjInfo span{font-size:12px;color:var(--mu)}
+.pjItem button{height:34px;padding:0 14px}
+.pjDel{color:#e8a1a6;border-color:rgba(224,69,79,.45)}
+.pjDel.sure{background:#7a1f26;color:#fff}
+.pjEmpty{padding:26px 10px;text-align:center;color:var(--mu);line-height:1.6;border:1px dashed var(--ln);border-radius:10px}
+html.mob .pjItem{flex-wrap:wrap}
+html.mob .pjItem .pjInfo{flex-basis:calc(100% - 80px)}
+html.mob .pjItem button{flex:1}
+#projDlg .row.end button{white-space:nowrap}
 
 </style>
 </head>
@@ -688,9 +710,9 @@ html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56p
     <button id="bSettings" class="ib mobOnly" title="Cài đặt album: trang đôi / trang đơn / ảnh đơn, khổ, thể loại"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
     <div class="tgrp">
       <button id="bNew" class="ib" title="Album mới"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></button>
-      <button id="bOpen" class="ib" title="Mở dự án…"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></button>
+      <button id="bOpen" class="ib" title="Dự án của tôi — mở album đã lưu"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></button>
       <button id="bSession" class="ib" title="Xóa phiên làm việc (làm trống toàn bộ)"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-      <button id="bSave" class="ib" title="Lưu dự án (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>
+      <button id="bSave" class="ib" title="Lưu album vào Dự án của tôi (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>
     </div>
     <input id="pName" value="Album mới" spellcheck="false" title="Tên album">
     <select id="pMode" title="Trang đôi (album có gáy) hoặc trang đơn (một tờ ảnh ghép)"><option value="spread">Trang đôi</option><option value="single">Trang đơn</option><option value="solo">Ảnh đơn</option></select>
@@ -705,10 +727,10 @@ html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56p
       <button id="bRedo" class="ib" title="Làm lại (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
     </div>
     <button id="bInfo" class="ib" title="Thông tin"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
-    <button id="bVideo" title="Xuất video slideshow MP4"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg><span>Video</span></button>
+    <button id="bVideo" title="Xuất video slideshow MP4"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg><span>Xuất video</span></button>
     <button id="mAuto" class="ib mobOnly" title="Tự động dàn trang"><svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 14.5 9.5"/><path d="m13 8 3 3"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2M19.5 10h2M9.5 3v2M8.5 4h2"/></svg><span class="autoTag">AUTO</span></button>
     <button id="bFlip" title="Xem lật trang 3D toàn màn hình"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg><span>Lật trang 3D</span></button>
-    <button id="bExport" class="gold" title="Xuất file chuẩn in 300 DPI"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Xuất file</span></button>
+    <button id="bExport" class="gold" title="Xuất file chuẩn in 300 DPI"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Xuất</span></button>
   </header>
 
   <aside id="left">
@@ -768,8 +790,8 @@ html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56p
           <button id="bHero" title="Tên nhân vật chính (mẫu kỷ yếu)"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Tên nhân vật</span></button>
         </div>
         <div class="tg tg-last">
-          <button id="bFrame" title="Khung viền trang"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><rect x="7" y="7" width="10" height="10"/></svg><span>Khung trang</span></button>
-          <button id="bLayout" title="Lề, khe và đường dẫn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 21V9"/></svg><span>Lề &amp; khe</span></button>
+          <button id="bFrame" title="Khung viền trang"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><rect x="7" y="7" width="10" height="10"/></svg><span>Khung</span></button>
+          <button id="bLayout" title="Lề, khe và đường dẫn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 21V9"/></svg><span>Lề</span></button>
           <div id="layoutPop" hidden>
             <label>Lề trang <span><input type="number" id="pMargin" min="0" max="40" step="1"> mm</span></label>
             <label>Khe giữa ảnh <span><input type="number" id="pGap" min="0" max="20" step="0.5"> mm</span></label>
@@ -888,6 +910,14 @@ html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56p
   </div>
 </div>
 <!-- Video slideshow -->
+<div id="projDlg" class="modal" hidden>
+  <div class="card">
+    <h3>Dự án của tôi</h3>
+    <div id="pjSaveRow" class="pjSaveRow"><input id="pjName" placeholder="Tên album"><button id="pjSave" class="gold">Lưu album đang mở</button></div>
+    <div id="pjList" class="pjList"></div>
+    <div class="row end"><button id="pjImport" title="Mở file dự án .hvalbum từ máy">Nhập file</button><button id="pjExport" title="Lưu album thành file .hvalbum để chép sang máy khác">Xuất file</button><button id="pjClose">Đóng</button></div>
+  </div>
+</div>
 <div id="saveDlg" class="modal" hidden>
   <div class="card slim">
     <h3>Lưu vào máy</h3>
@@ -23472,6 +23502,8 @@ if (typeof exports === 'object' && typeof module === 'object') {
     pruneT = setTimeout(async () => {
       try {
         const keep = new Set(((project && project.photos) || []).map((p) => String(p.path || '').replace(/^idb:/, '')));
+        // giữ cả ảnh của các dự án đã lưu trong “Dự án của tôi”
+        try { ((await kvGet('projects')) || []).forEach((e) => (e.keys || []).forEach((k) => keep.add(k))); } catch (e) { /* bỏ qua */ }
         for (const k of await phKeys()) if (!keep.has(k)) { await phDel(k); const u = urls.get(k); if (u) { URL.revokeObjectURL(u.proxy); URL.revokeObjectURL(u.thumb); urls.delete(k); } }
       } catch (e) { /* bỏ qua */ }
     }, 4000);
@@ -23762,6 +23794,17 @@ if (typeof exports === 'object' && typeof module === 'object') {
     saveSession: (d) => { schedulePrune(d && d.project); return kvSet('session', d).then(() => true).catch(() => false); },
     saveSessionSync: (d) => { kvSet('session', d).catch(() => {}); return true; },
     importPhotos, onImportProgress: (cb) => (importCb = cb),
+    // Dự án của tôi: lưu ngay trong trình duyệt (IndexedDB), không cần file
+    projList: async () => ((await kvGet('projects').catch(() => null)) || []).slice().sort((a, b) => b.savedAt - a.savedAt),
+    projSave: async ({ id, name, pages, thumb, data }) => {
+      await kvSet('proj:' + id, data);
+      const list = (await kvGet('projects').catch(() => null)) || [], old = list.find((x) => x.id === id);
+      const e = { id, name: name || 'Album', pages: pages || 0, thumb: thumb || (old && old.thumb) || '', savedAt: Date.now(), keys: (data.photos || []).map((p) => String(p.path || '').replace(/^idb:/, '')) };
+      await kvSet('projects', [e, ...list.filter((x) => x.id !== id)]);
+      return id;
+    },
+    projLoad: (id) => kvGet('proj:' + id).catch(() => null),
+    projDel: async (id) => { const list = (await kvGet('projects').catch(() => null)) || []; await kvSet('projects', list.filter((x) => x.id !== id)); await kvSet('proj:' + id, null); return true; },
     saveProject: async ({ data }) => { download(new Blob([JSON.stringify(data)], { type: 'application/json' }), safeName(data.name) + '.hvalbum'); return safeName(data.name) + '.hvalbum'; },
     openProject: async () => {
       const [f] = await pickInput({ accept: '.hvalbum,.lumiere,application/json' });
@@ -29115,9 +29158,13 @@ function addBlockAt(sp, mx, my) {
 }
 // Bảng màu gợi ý cho nền & khối màu (lấy cảm hứng từ các mẫu album tạp chí)
 const SWATCHES = [['Trắng ngà', '#FBFAF7'], ['Kem', '#F3EDE4'], ['Xám sương', '#E6E4E0'], ['Hồng phấn', '#F3D9C7'], ['Be đất', '#7B6C60'], ['Nâu khói', '#5D5653'], ['Xanh navy', '#1D3346'], ['Xanh rêu', '#4E5A48'], ['Đen than', '#121212']];
+// vị trí chạm/nhấp gần nhất: bảng chọn màu của trình duyệt mở ngay tại đó (không bị đẩy ra góc trên trái màn hình)
+const LASTPT = { x: innerWidth / 2, y: innerHeight / 3 };
+window.addEventListener('pointerdown', (e) => { LASTPT.x = e.clientX; LASTPT.y = e.clientY; }, true);
 function pickColor(init, cb) {
   const inp = document.createElement('input'); inp.type = 'color'; inp.value = (init || '#7b6c60').toLowerCase();
-  inp.style.cssText = 'position:fixed;left:-50px;top:-50px;opacity:0';
+  const x = Math.max(8, Math.min(innerWidth - 270, LASTPT.x - 20)), y = Math.max(8, Math.min(innerHeight - 340, LASTPT.y - 10));
+  inp.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:24px;height:24px;opacity:0;pointer-events:none;border:0;padding:0`;
   document.body.appendChild(inp);
   inp.addEventListener('change', () => { cb(inp.value.toUpperCase()); inp.remove(); });
   inp.addEventListener('blur', () => setTimeout(() => inp.remove(), 500));
@@ -30068,7 +30115,7 @@ function bindUI() {
   };
   $('#bSession').onclick = () => {
     if (!confirm('Xóa phiên làm việc hiện tại?\nToàn bộ trang và danh sách ảnh trong phần mềm sẽ được làm trống (file ảnh gốc và file dự án đã lưu không bị xóa).')) return;
-    state.project = newProject(); state.sel = 0; state.slot = null; state.tsel = null; state.fedit = null; state.filePath = null; state.undo = []; state.redo = [];
+    state.project = newProject(); state.sel = 0; state.slot = null; state.tsel = null; state.fedit = null; state.filePath = null; state.projId = null; state.undo = []; state.redo = [];
     clearMsel(); picked.clear(); reindex(); renderAll(); syncInputs(); autosave(); toast('Đã xóa phiên làm việc');
   };
   $('#bPhAll').onclick = () => {
@@ -30217,10 +30264,14 @@ function bindUI() {
   };
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
   $('#bNew').onclick = () => {
-    if (state.project.spreads.length && !state.filePath && !confirm('Tạo album mới? Album đang mở chưa được lưu ra file sẽ bị thay thế.')) return;
-    state.project = newProject(); state.sel = 0; state.slot = null; state.filePath = null; state.undo = []; state.redo = []; reindex(); renderAll();
+    if (state.project.spreads.length && !state.filePath && !state.projId && !confirm('Tạo album mới? Album đang mở chưa được lưu vào Dự án của tôi sẽ bị thay thế.')) return;
+    state.project = newProject(); state.sel = 0; state.slot = null; state.filePath = null; state.projId = null; state.undo = []; state.redo = []; reindex(); renderAll();
   };
   $('#bSave').onclick = () => saveProject(false);
+  $('#pjClose').onclick = closeProjDlg;
+  $('#pjImport').onclick = importProjectFile;
+  $('#pjExport').onclick = () => exportProjectFile(true);
+  $('#pjSave').onclick = async () => { const n = $('#pjName').value.trim(); if (!n) { $('#pjName').focus(); return toast('Đặt tên cho album trước khi lưu'); } $('#pjSave').disabled = true; try { await libSave(n); toast(`Đã lưu “${n}”`); await renderProjList(); $('#pjSave').textContent = 'Lưu đè album đang mở'; } finally { $('#pjSave').disabled = false; } };
   $('#bOpen').onclick = openProject;
   $('#bFlip').onclick = openFlip;
   $('#bExport').onclick = openExport;
@@ -30323,14 +30374,81 @@ function serialize() {
     masks: Object.fromEntries(Object.entries(p.masks || {}).filter(([k]) => pById[k])),
   };
 }
-async function saveProject(as) {
+// Xuất / nhập file dự án .hvalbum (để chép sang máy khác)
+async function exportProjectFile(as) {
   const r = await api.saveProject({ data: serialize(), filePath: state.filePath, saveAs: as });
-  if (r) { state.filePath = r; toast('Đã lưu dự án'); }
+  if (r) { if (!api.isWeb) state.filePath = r; toast('Đã xuất file dự án'); }
 }
-async function openProject() {
+async function importProjectFile() {
   const r = await api.openProject(); if (!r) return;
-  const missing = await loadProjectData(r.data, r.filePath, 0);
-  toast(missing ? `Đã mở dự án · ${missing} ảnh gốc không tìm thấy` : 'Đã mở dự án');
+  closeProjDlg();
+  const missing = await loadProjectData(r.data, r.filePath, 0); state.projId = null; autosave();
+  toast(missing ? `Đã mở file dự án · ${missing} ảnh gốc không tìm thấy` : 'Đã mở file dự án');
+}
+/* ---------- Dự án của tôi: lưu & mở album ngay trong phần mềm / trình duyệt ---------- */
+const hasLib = () => !!api.projSave;
+async function projThumb() {
+  try {
+    const P = state.project, sp = P.spreads[0]; if (!sp || !window.HVRaster) return '';
+    const photos = {}; P.photos.forEach((x) => (photos[x.id] = x));
+    const k = 200 / (2 * P.page.w);
+    const li = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
+    const r = await HVRaster.render({ project: P, spread: sp, withBleed: false, photos, overlay: overlaysOf(0), pxmm: k, getBitmap: (id) => li(photos[id].thumb || photos[id].proxy) });
+    return r.canvas.toDataURL('image/jpeg', 0.72);
+  } catch (e) { return ''; }
+}
+async function saveProject(as) {
+  if (!hasLib()) return exportProjectFile(as);
+  const P = state.project; if (!P.spreads.length) return toast('Album chưa có trang để lưu');
+  if (as || !state.projId) return openProjDlg(true);
+  await libSave(); toast(`Đã lưu “${P.name || 'Album'}” vào Dự án của tôi`);
+}
+async function libSave(name) {
+  const P = state.project; if (name) P.name = name;
+  if (!state.projId) state.projId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const thumb = await projThumb();
+  await api.projSave({ id: state.projId, name: P.name || 'Album', pages: P.spreads.length, thumb, data: serialize() });
+  if ($('#pName')) $('#pName').value = P.name || '';
+  autosave();
+}
+function closeProjDlg() { $('#projDlg').hidden = true; }
+async function openProject() { if (!hasLib()) return importProjectFile(); openProjDlg(false); }
+async function openProjDlg(saving) {
+  const P = state.project;
+  $('#pjName').value = P.name && P.name !== 'Album mới' ? P.name : '';
+  $('#pjSave').textContent = state.projId ? 'Lưu đè album đang mở' : 'Lưu album đang mở';
+  $('#pjSaveRow').hidden = !P.spreads.length;
+  $('#projDlg').hidden = false;
+  if (saving) setTimeout(() => $('#pjName').focus(), 50);
+  await renderProjList();
+}
+async function renderProjList() {
+  const box = $('#pjList'); box.innerHTML = '<div class="mu">Đang tải…</div>';
+  const list = await api.projList();
+  box.innerHTML = '';
+  if (!list.length) { box.innerHTML = '<div class="pjEmpty">Chưa có album nào được lưu.<br>Bấm <b>Lưu album đang mở</b> để lưu album hiện tại vào đây.</div>'; return; }
+  list.forEach((e) => {
+    const row = el('div', 'pjItem' + (e.id === state.projId ? ' on' : ''));
+    const im = el('div', 'pjThumb'); if (e.thumb) { const i = el('img'); i.src = e.thumb; i.alt = ''; im.appendChild(i); }
+    const info = el('div', 'pjInfo'), nm = el('b'), sub = el('span');
+    nm.textContent = e.name || 'Album';
+    const d = new Date(e.savedAt); sub.textContent = `${e.pages || 0} trang · lưu ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` + (e.id === state.projId ? ' · đang mở' : '');
+    info.append(nm, sub);
+    const op = el('button', 'gold'); op.textContent = 'Mở';
+    op.onclick = async () => {
+      if (state.project.spreads.length && !state.projId && !confirm('Album đang mở chưa được lưu vào Dự án của tôi sẽ bị thay thế. Vẫn mở album này?')) return;
+      const data = await api.projLoad(e.id); if (!data) return toast('Không đọc được dự án này');
+      closeProjDlg();
+      const missing = await loadProjectData(data, null, 0); state.projId = e.id; autosave();
+      toast(missing ? `Đã mở “${e.name}” · ${missing} ảnh gốc không tìm thấy` : `Đã mở “${e.name}”`);
+    };
+    const del = el('button', 'pjDel'); del.textContent = 'Xóa';
+    del.onclick = async () => {
+      if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Chắc chắn xóa?'; setTimeout(() => { del.classList.remove('sure'); del.textContent = 'Xóa'; }, 3500); return; }
+      await api.projDel(e.id); if (state.projId === e.id) state.projId = null; renderProjList();
+    };
+    row.append(im, info, op, del); box.appendChild(row);
+  });
 }
 // Nạp dự án (từ file hoặc phiên tự lưu): đọc lại ảnh gốc, ánh xạ id, khôi phục trạng thái
 async function loadProjectData(d, filePath, sel) {
@@ -30357,13 +30475,16 @@ async function loadProjectData(d, filePath, sel) {
 
 /* ---------- Tự động lưu phiên làm việc ---------- */
 let saveT = null;
-const sessionData = () => ({ project: serialize(), filePath: state.filePath, sel: state.sel, savedAt: Date.now() });
+const sessionData = () => ({ project: serialize(), filePath: state.filePath, projId: state.projId || null, sel: state.sel, savedAt: Date.now() });
+let libT = null;
 function autosave() {
   if (!state.booted) return;
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     try {
       await api.saveSession(sessionData());
+      // album đã có trong Dự án của tôi: tự cập nhật luôn bản lưu
+      if (state.projId && hasLib()) { clearTimeout(libT); libT = setTimeout(() => api.projSave({ id: state.projId, name: state.project.name || 'Album', pages: state.project.spreads.length, data: serialize() }).catch(() => {}), 1500); }
       const t = new Date();
       $('#saveState').textContent = `Đã lưu ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
     } catch (e) { $('#saveState').textContent = 'Chưa lưu được'; }
@@ -30897,6 +31018,7 @@ async function boot() {
     const ss = await api.loadSession();
     if (ss && ss.project && ((ss.project.photos || []).length || (ss.project.spreads || []).length)) {
       const missing = await loadProjectData(ss.project, ss.filePath, ss.sel);
+      state.projId = ss.projId || null;
       restored = true;
       if (missing) toast(`Đã khôi phục phiên làm việc · ${missing} ảnh gốc không tìm thấy`);
     }
