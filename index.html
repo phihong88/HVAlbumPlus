@@ -811,7 +811,7 @@ html.mob .ctx.msheet{left:0!important;right:0;top:auto!important;bottom:calc(56p
     <label>Định dạng
       <select id="exFmt"><option value="jpg">JPG chất lượng 100%</option><option value="pdf">PDF chuẩn in</option><option value="psd">PSD nhiều lớp (Photoshop)</option></select>
     </label>
-    <label>Kiểu
+    <label hidden>Kiểu
       <select id="exMode"><option value="spread">Trang đôi</option><option value="single">Tách trang đơn</option></select>
     </label>
     <label hidden>Hệ màu
@@ -23274,7 +23274,7 @@ if (typeof exports === 'object' && typeof module === 'object') {
  * dựng trang 300 DPI bằng canvas, xuất JPG / PDF / PSD, kích hoạt key ký số + máy chủ Google. */
 (function () {
   'use strict';
-  const VERSION = '1.15.4-web';
+  const VERSION = '1.15.5-web';
   const DPI = 300, PXMM = DPI / 25.4, px = (mm) => Math.round((mm / 25.4) * DPI);
   const KEY_SERVER = "https://script.google.com/macros/s/AKfycbzshebRX21vObW4hmrl4hlKm99FCSpi_Fpf5Kr_NoyipedkzaxI6qWdY6RZUMrZ75Ey/exec";
   const LIC_PUB_JWK = {"kty":"EC","x":"wK42gYywaK06RmbkxfoJ6Sqohe0D6Uz-7OGZQeAqab4","y":"5IL0sSFf_Al_R6mSULD3eE0MwvvnoqSzn2t2e1cNbLo","crv":"P-256"};
@@ -30433,11 +30433,12 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 let exDir = null;
 function exInfoUpdate() {
   const p = state.project, b = $('#exBleed').checked ? p.bleedMm : 0, pb = Shared.mmToPx(b);
-  $('#exInfo').textContent = `${p.spreads.length} trang đôi · mỗi trang đôi ${Shared.mmToPx(2 * p.page.w) + 2 * pb} × ${Shared.mmToPx(p.page.h) + 2 * pb} px @300 DPI, render từ file ảnh gốc`;
+  const unit = p.single || p.solo ? 'trang' : 'trang đôi'; // kiểu trang lấy theo Cài đặt album, không chọn lại khi xuất
+  $('#exInfo').textContent = `${p.spreads.length} ${unit} · mỗi ${unit} ${Shared.mmToPx(2 * p.page.w) + 2 * pb} × ${Shared.mmToPx(p.page.h) + 2 * pb} px @300 DPI, render từ file ảnh gốc`;
 }
 async function openExport() {
   if (!(LIC && LIC.ok)) { LIC = await api.licenseStatus(); if (!LIC.ok && !(await requireLicense())) return; }
-  if (!state.project.spreads.length) return toast('Chưa có trang đôi để xuất');
+  if (!state.project.spreads.length) return toast('Chưa có trang để xuất');
   $('#exName').value = state.project.name; $('#exBar').style.width = '0'; $('#exMsg').textContent = ''; exInfoUpdate();
   if (api.isWeb && !window.showDirectoryPicker) { exDir = 'Tải về'; $('#exDir').parentNode.hidden = true; } // iPhone/iPad: lưu thẳng vào Tải về, không bắt chọn thư mục
   $('#exportDlg').hidden = false;
@@ -30446,7 +30447,7 @@ $('#exBleed').onchange = exInfoUpdate;
 $('#exFmt').onchange = () => {
   const psd = $('#exFmt').value === 'psd';
   if (psd) { $('#exMode').value = 'spread'; $('#exProf').value = 'srgb'; }
-  if (state.project.single) $('#exMode').value = 'spread';
+  $('#exMode').value = 'spread'; // xuất đúng như đã dàn ở Cài đặt album (trang đôi / trang đơn / ảnh đơn)
   $('#exMode').disabled = psd || !!state.project.single; $('#exProf').disabled = psd;
 };
 $('#exDir').onclick = async () => { const d = await api.pickOutDir(); if (d) { exDir = d; $('#exDirLbl').textContent = d; } };
