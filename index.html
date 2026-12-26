@@ -103,6 +103,9 @@ input[type=number]{width:62px}
 /* ---- Flipbook 3D ---- */
 #flip{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at center,#2a2a2e 0%,#111113 80%);display:flex;align-items:center;justify-content:center}
 #flip[hidden]{display:none}
+/* chữ chìm bản quyền "HV Album+" trên màn xem trước khi chưa kích hoạt key (không ảnh hưởng file xuất) */
+html.unlic #spreadHost .bleedbox{isolation:isolate}
+html.unlic #spreadHost .bleedbox::after,html.unlic #book .fpage::before{content:"";position:absolute;left:-50%;top:-100%;width:200%;height:300%;z-index:50;pointer-events:none;transform:rotate(-30deg);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2760%27%20height%3D%2748%27%3E%3Cg%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%277%27%20fill%3D%27white%27%20fill-opacity%3D%27.24%27%20stroke%3D%27black%27%20stroke-opacity%3D%27.07%27%20stroke-width%3D%271.1%27%20paint-order%3D%27stroke%27%3E%3Ctext%20x%3D%273%27%20y%3D%2715%27%3EHV%20Album%2B%3C/text%3E%3Ctext%20x%3D%2733%27%20y%3D%2739%27%3EHV%20Album%2B%3C/text%3E%3Ctext%20x%3D%27-27%27%20y%3D%2739%27%3EHV%20Album%2B%3C/text%3E%3C/g%3E%3C/svg%3E") repeat}
 #fx{position:absolute;right:18px;top:16px;z-index:5}
 #book{position:relative;perspective:2600px;transform-style:preserve-3d;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 #fL,#fR{position:absolute;top:0}#fL{left:0}#fR{right:0}
@@ -655,7 +658,13 @@ html.mob #bFlip span{display:none}
 .svGrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;-webkit-touch-callout:default;user-select:auto;pointer-events:auto}
 #saveDlg .row.end button{flex:1}
 /* chống trình duyệt tự phóng to cả trang khi lỡ chạm 2 lần (iPhone): mọi chỗ chỉ cho cuộn & chụm theo ý phần mềm */
-html,body{touch-action:manipulation}
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
+/* một tay cầm xoay duy nhất ở góc trên bên phải, có biểu tượng mũi tên tròn */
+.rhost .rh.one,html.mob .rhost .rh.one{width:30px;height:30px;left:auto;bottom:auto;right:-30px;top:-30px;display:flex;align-items:center;justify-content:center;color:#222;box-shadow:0 1px 6px rgba(0,0,0,.5);box-sizing:border-box}
+.rhost .rh.one::after{display:none}
+.rhost .rh.one svg{width:19px;height:19px;pointer-events:none}
+.rhost .rh.one.in,html.mob .rhost .rh.one.in{right:8px;top:8px}
+html.mob .rhost .rh.one::before{inset:-8px}
 #canvasWrap,#canvasWrap *{touch-action:none}
 /* ảnh/trang phóng to không bao giờ đè lên các nút: khung xem trước tự cắt gọn, nút nổi luôn ở trên */
 #canvasWrap{position:relative;isolation:isolate;z-index:0}
@@ -29504,7 +29513,7 @@ function slotMenu(e, sp, i) {
       ...[-30, -15, -5, 5, 15, 30, 45, 90].map((a) => { const cur = (rectsFor(sp)[i].style || {}).rot || 0; return { label: (cur === a ? '✓ ' : '') + `${a > 0 ? '+' : '−'}${Math.abs(a)}°`, action: () => setStyle(sp, i, { rot: a }) }; }),
       { label: 'Thẳng (0°)', disabled: !((rectsFor(sp)[i].style || {}).rot), action: () => setStyle(sp, i, { rot: 0 }) },
       '-',
-      { label: 'Mẹo: kéo chấm vàng ở góc NGOÀI khung để xoay tùy ý', disabled: true },
+      { label: 'Mẹo: kéo nút ⟳ ở góc phải để xoay tùy ý', disabled: true },
     ] },
     { label: 'Xoay / lật ảnh', disabled: !has, sub: [
       { label: 'Xoay phải 90°', hint: 'R', action: () => orientSlot(sp, i, 'cw') },
@@ -29514,7 +29523,7 @@ function slotMenu(e, sp, i) {
       '-',
       ...[-15, -5, 5, 15].map((a) => ({ label: `Nghiêng ảnh trong khung ${a > 0 ? '+' : '−'}${Math.abs(a)}°`, action: () => commit(() => { const v = Math.round(((+(d.ang || 0) + a + 540) % 360 - 180) * 2) / 2; if (v) d.ang = v; else delete d.ang; state.slot = i; }) })),
       { label: 'Ảnh thẳng lại (bỏ góc nghiêng)', disabled: !(d && d.ang), action: () => commit(() => { delete d.ang; }) },
-      { label: 'Mẹo: kéo chấm tròn trắng ở góc TRONG khung để xoay tùy ý', disabled: true },
+      { label: 'Mẹo: ảnh nền kéo nút ⟳; ảnh thường giữ Alt khi kéo ⟳', disabled: true },
     ] },
     { label: 'Gỡ ảnh khỏi khung', disabled: !has, action: () => commit(() => { sp.slots[i] = emptySlot(); }) },
     { label: 'Dùng ảnh này làm nền mờ to phía sau', disabled: !has, action: () => ghostBehind(sp, i) },
@@ -29642,11 +29651,17 @@ function buildSpreadEl(sp, scale, o = {}) {
   return box;
 }
 
+// đổi độ dời trên màn hình sang toạ độ bên trong khung đã xoay
+function frameDelta(sp, i, dx, dy) {
+  const a = (-((rectsFor(sp)[i].style || {}).rot || 0) * Math.PI) / 180;
+  return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
+}
 function wireSlot(s, i, sp, w, h) {
   const d = sp.slots[i];
   s.addEventListener('pointerdown', (e) => {
     if (e.target.classList.contains('grip')) return;
     if (e.button === 2) return; // chuột phải: để menu xử lý
+    if (e.pointerType === 'touch' && !e.isPrimary) return; // ngón thứ hai: dành cho chụm zoom ảnh
     if (e.button === 0 && e.shiftKey && state.fedit == null) { e.preventDefault(); e.stopPropagation(); toggleMsel('f', i); return; }
     if (e.button === 0 && state.msel.f.has(i) && mselCount() > 0 && state.fedit == null) { e.preventDefault(); e.stopPropagation(); startGroupDrag(e, sp, s); return; }
     if (mselCount()) { clearMsel(); $$('#spreadHost .slot.msel').forEach((x) => x.classList.remove('msel')); $$('#spreadHost .tb.sel').forEach((x) => x.classList.remove('sel')); }
@@ -29669,10 +29684,11 @@ function wireSlot(s, i, sp, w, h) {
       if (ev.pointerId !== pid || PINCH.active) return;
       if (!started) { pushUndo(); started = true; }
       const dx = ev.clientX - lx, dy = ev.clientY - ly; lx = ev.clientX; ly = ev.clientY;
-      Shared.panCrop(ph, d, w, h, dx, dy); applyCrop(img, ph, d, w, h);
+      const [ux, uy] = frameDelta(sp, i, dx, dy);
+      Shared.panCrop(ph, d, w, h, ux, uy); applyCrop(img, ph, d, w, h);
     };
-    const up = () => { s.removeEventListener('pointermove', mv); s.removeEventListener('pointerup', up); if (started) { renderStrip(); updateInfo(); } };
-    s.addEventListener('pointermove', mv); s.addEventListener('pointerup', up);
+    const up = () => { s.removeEventListener('pointermove', mv); s.removeEventListener('pointerup', up); s.removeEventListener('pointercancel', up); if (started) { renderStrip(); updateInfo(); } };
+    s.addEventListener('pointermove', mv); s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
   });
   s.addEventListener('contextmenu', (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -29970,10 +29986,15 @@ function addRotHandles(s, sp, i, r) {
   let ox = 0, oy = 0;
   if (inHost) { const a = spr.getBoundingClientRect(), b = H0.getBoundingClientRect(); ox = a.left - b.left; oy = a.top - b.top; }
   host.style.cssText = `left:${parseFloat(s.style.left) + ox}px;top:${parseFloat(s.style.top) + oy}px;width:${s.style.width};height:${s.style.height};transform:${s.style.transform || 'none'}`;
-  ['nw', 'ne', 'sw', 'se'].forEach((c) => { const hd = el('div', 'rh ' + c); hd.title = 'Kéo để xoay CẢ KHUNG ảnh (giữ Shift: từng nấc 15°)'; hd.addEventListener('pointerdown', (e) => startRotate(e, sp, i, s)); host.appendChild(hd); });
-  const d = sp.slots[i];
-  if (d && d.photoId && pById[d.photoId] && s.offsetWidth > 70 && s.offsetHeight > 70)
-    ['nw', 'ne', 'sw', 'se'].forEach((c) => { const hd = el('div', 'rhi ' + c); hd.title = 'Kéo để xoay ẢNH bên trong khung (khung giữ nguyên · Shift: từng nấc 15°)'; hd.addEventListener('pointerdown', (e) => startRotate(e, sp, i, s, true)); host.appendChild(hd); });
+  // Một chấm duy nhất: ảnh lớn phủ trang / ảnh nền mờ → xoay ẢNH bên trong (không hở nền); ảnh thường → xoay CẢ KHUNG.
+  // Trên máy tính giữ Alt để xoay ảnh bên trong khung thường.
+  const d = sp.slots[i], hasPh = !!(d && d.photoId && pById[d.photoId]), st = r.style || {}, pg = state.project.page;
+  const big = hasPh && !r.shape && (!!st.blur || r.w * r.h >= 0.45 * 2 * pg.w * pg.h);
+  const hd = el('div', 'rh ne one' + (big ? ' in' : ''));
+  hd.title = big ? 'Kéo để xoay ảnh (giữ Shift: từng nấc 15°)' : 'Kéo để xoay khung ảnh (Alt: xoay ảnh bên trong · Shift: từng nấc 15°)';
+  hd.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v5h-5"/></svg>';
+  hd.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !e.isPrimary) return; startRotate(e, sp, i, s, hasPh && (big || e.altKey)); });
+  host.appendChild(hd);
   (inHost ? H0 : spr).appendChild(host);
 }
 function markSel() {
@@ -30187,6 +30208,7 @@ function bindUI() {
   window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { spaceDown = true; if (state.view > 1) e.preventDefault(); } });
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
   wrap.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' && !e.isPrimary) return;
     const t = e.target, bg = t === wrap || t.id === 'spreadHost' || t.classList.contains('bleedbox') || t.classList.contains('spread');
     if (bg && e.button === 0 && !spaceDown && (state.slot != null || state.tsel != null || state.fedit != null || mselCount())) {
       state.slot = null;
@@ -30651,8 +30673,11 @@ function bindPinch() {
   const mid = () => { const [a, b] = two(); return [(a.x + b.x) / 2, (a.y + b.y) / 2]; };
   wrap.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') return;
+    // isPrimary = không còn ngón nào khác đang chạm → xoá "ngón ma" (mất sự kiện nhấc tay khi màn hình vẽ lại),
+    // nếu không thì vuốt một ngón bị hiểu nhầm là chụm và tự phóng to
+    if (e.isPrimary) { pts.clear(); g = null; PINCH.active = false; }
     if (!pts.size) { prevSel = state.slot; firstTarget = e.target; }
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.target });
     if (pts.size === 2 && curSpread()) begin();
   }, true);
   function begin() {
@@ -30669,9 +30694,13 @@ function bindPinch() {
         return;
       }
     }
-    const sEl = firstTarget && firstTarget.closest && firstTarget.closest('.slot');
-    const sp = curSpread(), i = sEl ? +sEl.dataset.i : -1, d = i >= 0 ? sp.slots[i] : null, ph = d && pById[d.photoId];
-    if (ph && i === prevSel && !isBlock(sp, i) && state.fedit == null) {
+    // ảnh nằm dưới hai ngón (ưu tiên ảnh đang chọn) → zoom ảnh đó, kể cả ảnh nền mờ; chụm ngoài ảnh → zoom trang
+    const sp = curSpread();
+    const hits = two().map((p) => p.t && p.t.closest && p.t.closest('#spreadHost .slot')).filter(Boolean)
+      .map((x) => +x.dataset.i).filter((k) => sp.slots[k] && pById[sp.slots[k].photoId] && !isBlock(sp, k));
+    const i = hits.includes(prevSel) ? prevSel : hits.length ? hits[0] : -1, d = i >= 0 ? sp.slots[i] : null, ph = d && pById[d.photoId];
+    if (ph && state.fedit == null) {
+      if (state.slot !== i) { state.slot = i; markSel(); }
       pushUndo();
       g = { mode: 'photo', sp, i, d, ph, z0: d.zoom || 1, d0: dist(), m: mid() };
     } else g = { mode: 'page', v0: state.view, d0: dist(), m: mid() };
@@ -30688,7 +30717,8 @@ function bindPinch() {
       const sEl = $(`#spreadHost .slot[data-i="${g.i}"]`), img = sEl && $('img', sEl); if (!img) return;
       const d = g.d, ph = g.ph, w = sEl.offsetWidth, h = sEl.offsetHeight;
       d.zoom = clamp(g.z0 * f, 1, 6);
-      Shared.panCrop(ph, d, w, h, m[0] - g.m[0], m[1] - g.m[1]); applyCrop(img, ph, d, w, h);
+      const [ux, uy] = frameDelta(curSpread(), g.i, m[0] - g.m[0], m[1] - g.m[1]);
+      Shared.panCrop(ph, d, w, h, ux, uy); applyCrop(img, ph, d, w, h);
       $('#zoom').value = d.zoom;
     } else {
       const nv = clamp(g.v0 * f, 1, 8);
@@ -30713,7 +30743,10 @@ function bindPinch() {
   };
   window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
   // Safari iPad: chặn thu phóng cả trang web khi chụm tay trên vùng thiết kế
-  ['gesturestart', 'gesturechange'].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('#canvasWrap')) e.preventDefault(); }, { passive: false }));
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  // chặn thêm ở mức chạm: hai ngón ở bất kỳ đâu, hoặc vuốt trên màn xem trước, không được kéo / zoom trang web
+  document.addEventListener('touchmove', (e) => { if (e.cancelable && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  wrap.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 }
 
 /* ---------- Giao diện điện thoại ---------- */
@@ -30962,6 +30995,9 @@ const LIC_ERR = { offline: 'Không kết nối được máy chủ key. Kiểm t
 const fmtDate = (t) => new Date(t).toLocaleDateString('vi-VN');
 const expText = (L) => (!L.exp ? 'Vĩnh viễn' : `Còn ${L.daysLeft} ngày (đến ${fmtDate(L.exp)})`);
 let LIC = null;
+// bật / tắt chữ chìm theo trạng thái key (kích hoạt xong hoặc hết hạn đều tự cập nhật)
+function syncWm() { document.documentElement.classList.toggle('unlic', !(LIC && LIC.ok)); }
+setInterval(syncWm, 700);
 // Dùng thử thoải mái; chỉ khi xuất file mới cần key. Trả về true nếu đã kích hoạt.
 function requireLicense() {
   if (LIC && LIC.ok) return Promise.resolve(true);
@@ -31009,7 +31045,8 @@ function bindInfo() {
 }
 async function boot() {
   try { LIC = await api.licenseStatus(); } catch (e) { LIC = { ok: false, machine: '' }; }
-  api.verifyLicense().then((s) => (LIC = s)).catch(() => {});
+  syncWm();
+  api.verifyLicense().then((s) => { LIC = s; syncWm(); }).catch(() => {});
   state.project = newProject(); reindex(); bindUI(); bindInfo(); bindVideo(); bindMobile(); bindPinch();
   try { const fonts = await api.getFonts(); Typo.init(fonts); } catch (e) { toast('Không nạp được bộ font chữ: ' + e.message); }
   renderAll();
